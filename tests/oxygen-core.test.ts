@@ -1,0 +1,192 @@
+import crypto from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { calculateCartTotals } from "@/features/cart/pricing";
+import { parseGuestCartCookie } from "@/features/cart/service";
+import { isValidOrderTransition } from "@/features/orders/transitions";
+import {
+  verifyRazorpayPaymentSignature,
+  verifyRazorpayWebhookSignature,
+} from "@/lib/razorpay/server";
+import { adminProductSchema } from "@/lib/validations/admin";
+import { shippingAddressSchema } from "@/lib/validations/checkout";
+import { reviewSubmitSchema } from "@/lib/validations/reviews";
+import { buildOxygenJsonLd, getSiteUrl } from "@/lib/seo";
+
+describe("OxyGen Server Pricing & Cart", () => {
+  it("computes subtotal, free shipping, 18% GST, and total accurately", () => {
+    const totals = calculateCartTotals(
+      [{ unitPrice: 24999, quantity: 1 }],
+      { gstRate: 0.18, freeShippingThreshold: 15000, standardShippingFee: 499 }
+    );
+    expect(totals.subtotal).toBe(24999);
+    expect(totals.shippingAmount).toBe(0);
+    expect(totals.taxAmount).toBe(4499.82);
+    expect(totals.totalAmount).toBe(29498.82);
+    expect(totals.currency).toBe("INR");
+  });
+
+  it("applies standard shipping below free-shipping threshold", () => {
+    const totals = calculateCartTotals(
+      [{ unitPrice: 5000, quantity: 2 }],
+      { gstRate: 0.18, freeShippingThreshold: 15000, standardShippingFee: 499 }
+    );
+    expect(totals.subtotal).toBe(10000);
+    expect(totals.shippingAmount).toBe(499);
+    expect(totals.taxAmount).toBe(1800);
+    expect(totals.totalAmount).toBe(12299);
+  });
+
+  it("returns zeroes for an empty cart", () => {
+    const totals = calculateCartTotals([]);
+    expect(totals.totalAmount).toBe(0);
+    expect(totals.shippingAmount).toBe(0);
+    expect(totals.itemCount).toBe(0);
+  });
+
+  it("parses valid guest cart cookies and rejects malformed payloads", () => {
+    expect(parseGuestCartCookie(undefined)).toEqual([]);
+    expect(parseGuestCartCookie("{not-json")).toEqual([]);
+    expect(
+      parseGuestCartCookie(
+        JSON.stringify([
+          { productId: "11111111-1111-4111-8111-111111111101", quantity: 2 },
+          { productId: "bad", quantity: -3 },
+        ])
+      )
+    ).toEqual([{ productId: "11111111-1111-4111-8111-111111111101", quantity: 2 }]);
+  });
+});
+
+describe("OxyGen Razorpay Signature & Webhook Verification", () => {
+  it("verifies valid checkout HMAC-SHA256 signatures and rejects tampering", () => {
+    const secret = "test_razorpay_secret_key";
+    const orderId = "order_OxyTest123";
+    const paymentId = "pay_OxyPay456";
+    const validSig = crypto
+      .createHmac("sha256", secret)
+      .update(`${orderId}|${paymentId}`)
+      .digest("hex");
+
+    expect(
+      verifyRazorpayPaymentSignature({
+        razorpayOrderId: orderId,
+        razorpayPaymentId: paymentId,
+        razorpaySignature: validSig,
+        secret,
+      })
+    ).toBe(true);
+
+    expect(
+      verifyRazorpayPaymentSignature({
+        razorpayOrderId: orderId,
+        razorpayPaymentId: "pay_Tampered999",
+        razorpaySignature: validSig,
+        secret,
+      })
+    ).toBe(false);
+  });
+
+  it("verifies webhook signatures strictly against raw request body", () => {
+    const webhookSecret = "whsec_oxygen_test";
+    const rawBody = JSON.stringify({ event: "payment.captured", payload: { id: "pay_1" } });
+    const sig = crypto.createHmac("sha256", webhookSecret).update(rawBody).digest("hex");
+
+    expect(
+      verifyRazorpayWebhookSignature({ rawBody, signature: sig, webhookSecret })
+    ).toBe(true);
+    expect(
+      verifyRazorpayWebhookSignature({
+        rawBody: `${rawBody} `,
+        signature: sig,
+        webhookSecret,
+      })
+    ).toBe(false);
+  });
+});
+
+describe("OxyGen Order State Transitions & Zod Validation", () => {
+  it("enforces allowed order status progressions", () => {
+    expect(isValidOrderTransition("pending", "confirmed")).toBe(true);
+    expect(isValidOrderTransition("confirmed", "processing")).toBe(true);
+    expect(isValidOrderTransition("shipped", "delivered")).toBe(true);
+    expect(isValidOrderTransition("delivered", "pending")).toBe(false);
+    expect(isValidOrderTransition("refunded", "confirmed")).toBe(false);
+  });
+
+  it("validates shipping PIN codes and genuine discounts", () => {
+    expect(
+      shippingAddressSchema.safeParse({
+        full_name: "Ananya Rao",
+        phone: "+91 9876543210",
+        address_line_1: "14 Residency Road",
+        city: "Bengaluru",
+        state: "Karnataka",
+        postal_code: "560025",
+        country: "India",
+      }).success
+    ).toBe(true);
+
+    expect(
+      shippingAddressSchema.safeParse({
+        full_name: "Ananya Rao",
+        phone: "9876543210",
+        address_line_1: "14 Residency Road",
+        city: "Bengaluru",
+        state: "Karnataka",
+        postal_code: "000123",
+      }).success
+    ).toBe(false);
+
+    expect(
+      adminProductSchema.safeParse({
+        name: "OxyGen Core-1",
+        slug: "oxygen-core-1",
+        short_description: "Modular architectural purifier system.",
+        description: "Multi-stage architectural purifier designed for calm living.",
+        price: 24999,
+        compare_at_price: null,
+        sku: "OXY-C1",
+        stock_quantity: 10,
+        is_active: true,
+        model_version: "v1",
+      }).success
+    ).toBe(true);
+
+    expect(
+      reviewSubmitSchema.safeParse({
+        productId: "11111111-1111-4111-8111-111111111101",
+        orderItemId: "22222222-2222-4222-8222-222222222202",
+        rating: 5,
+        title: "Quiet daily airflow",
+        content: "Fits naturally in the study and keeps evening air circulation calm.",
+      }).success
+    ).toBe(true);
+  });
+});
+
+describe("OxyGen SEO Metadata & JSON-LD", () => {
+  it("normalizes canonical origins and falls back safely on invalid env values", () => {
+    expect(getSiteUrl("https://oxygenxaer.com/some/path/")).toBe("https://oxygenxaer.com");
+    expect(getSiteUrl("not-a-valid-url")).toBe("http://localhost:3000");
+    expect(getSiteUrl(undefined)).toBe("http://localhost:3000");
+  });
+
+  it("generates grounded JSON-LD graph excluding bracketed placeholder FAQs", () => {
+    const schema = buildOxygenJsonLd("https://oxygenxaer.com");
+    const graph = schema["@graph"];
+    expect(graph.map((node) => node["@type"])).toEqual([
+      "Organization",
+      "WebSite",
+      "WebPage",
+      "FAQPage",
+    ]);
+
+    const faqNode = graph.find((node) => node["@type"] === "FAQPage");
+    expect(faqNode).toBeDefined();
+    if (faqNode && "mainEntity" in faqNode && faqNode.mainEntity) {
+      const answers = faqNode.mainEntity.map((q) => q.acceptedAnswer.text);
+      expect(answers.some((text) => text.startsWith("["))).toBe(false);
+      expect(answers.length).toBe(6);
+    }
+  });
+});
