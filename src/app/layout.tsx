@@ -1,5 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant, Merriweather_Sans, Source_Code_Pro } from "next/font/google";
+import {
+  Cormorant,
+  IBM_Plex_Mono,
+  Instrument_Serif,
+  Manrope,
+  Merriweather_Sans,
+  Sora,
+  Source_Code_Pro,
+} from "next/font/google";
 import { SEO_COPY, getSiteUrl } from "@/lib/seo";
 import "@/styles/globals.css";
 
@@ -21,6 +29,35 @@ const sourceCodePro = Source_Code_Pro({
   variable: "--font-source-code-pro",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: "italic",
+  display: "swap",
+});
+
+const sora = Sora({
+  variable: "--font-sora",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: "--font-ibm-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -78,7 +115,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${merriweatherSans.variable} ${sourceCodePro.variable}`}
+      className={`${cormorant.variable} ${merriweatherSans.variable} ${sourceCodePro.variable} ${instrumentSerif.variable} ${sora.variable} ${manrope.variable} ${ibmPlexMono.variable}`}
     >
       <body>{children}</body>
     </html>

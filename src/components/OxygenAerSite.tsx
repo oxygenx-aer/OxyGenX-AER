@@ -14,7 +14,9 @@ import {
   EnquirySelect,
   type EnquiryOption,
 } from "@/components/EnquirySelect";
+import { BioHeroVisual } from "@/components/BioHeroVisual";
 import { HoverFieldHint } from "@/components/HoverFieldHint";
+import { TechnologySection } from "@/components/TechnologySection";
 import { STORE_CONFIG } from "@/constants/store";
 import { AER_FAQS } from "@/lib/seo";
 
@@ -45,16 +47,29 @@ const AER_SPEC_ROWS: ReadonlyArray<readonly [string, string]> = [
     "Photosynthetic microalgae photobioreactor (CO₂ absorption & O₂ release)",
   ],
   ["Power consumption", "Low energy (filtration fan & cultivation lighting)"],
-  ["Noise level", "< 35 dB (quiet operation target)"],
+  ["Noise level", "< 35 dB (quiet operation target — final rating to be confirmed)"],
+  ["Dimensions & weight", "To be confirmed"],
+  ["Wattage, airflow & CADR", "To be confirmed"],
+  ["Filter life", "To be confirmed"],
   [
     "Availability status",
     "Active prototype development, grant-backed R&D & patent application in progress",
   ],
-  [
-    "Dimensions, weight & CADR",
-    "Pending final production unit & certified chamber testing",
-  ],
 ];
+
+const RESEARCH_FOCUS = [
+  "Scientific research",
+  "Microalgae experiments",
+  "Literature reviews",
+  "Prototype development",
+  "Engineering experimentation",
+  "Product testing",
+  "Technical development",
+  "Research-based insights",
+] as const;
+
+const MARQUEE_TEXT =
+  "Two Technologies · One Vision · Cleaner Air · Healthier Living · Greener Future · ";
 
 const FOUNDERS = [
   {
@@ -215,14 +230,9 @@ const UN_SDGS = [
 
 const MILESTONES = [
   {
-    title: "Startup Foundation",
+    title: "Winner – Venture Tank 2026 (IAR University)",
     detail:
-      "OxyGenX AER began with a vision to rethink conventional air purification by bringing together biotechnology and engineering.",
-  },
-  {
-    title: "The First Prototype",
-    detail:
-      "Built the original OxyGenX AER bio-hybrid prototype uniting mechanical filtration with an illuminated microalgae photobioreactor.",
+      "Secured First Position at Venture Tank 2026, an innovation and entrepreneurship competition organized at the Institute of Advanced Research (IAR), Gandhinagar, for our bio-hybrid air purification concept.",
   },
   {
     title: "SSIP Grant Recipient",
@@ -230,19 +240,14 @@ const MILESTONES = [
       "Received support under the Student Startup and Innovation Policy (SSIP) for further development of our innovation.",
   },
   {
-    title: "Winner – Venture Tank 2026 (IAR University)",
+    title: "Patent Application in Progress",
     detail:
-      "Secured First Position at Venture Tank 2026, an innovation and entrepreneurship competition organized at the Institute of Advanced Research (IAR), Gandhinagar, for our bio-hybrid air purification concept.",
+      "Advancing our novel approach through a design and process patent application.",
   },
   {
     title: "First Runner-Up – Biothon 2026 (Darshan University)",
     detail:
       "OxyGenX AER secured First Runner-Up at Biothon 2026, held as part of Frolic 2026 – State-Level Tech Fest, organized by Darshan University, Rajkot.",
-  },
-  {
-    title: "Patent Application in Progress",
-    detail:
-      "Advancing our novel bio-hybrid approach through a design and process patent application alongside ongoing prototype testing.",
   },
 ] as const;
 
@@ -286,20 +291,27 @@ function SplitText({
   text,
   as = "h2",
   inCap = false,
+  accentLast = false,
 }: {
   text: string;
   as?: "h1" | "h2";
   inCap?: boolean;
+  accentLast?: boolean;
 }) {
   const words = text.split(" ");
-  const content = words.map((word, j) => (
-    <span key={`${word}-${j}`}>
-      <span className="w">
-        <span style={{ transitionDelay: `${j * 60}ms` }}>{word}</span>
+  const content = words.map((word, j) => {
+    const isLast = accentLast && j === words.length - 1;
+    return (
+      <span key={`${word}-${j}`}>
+        <span className="w">
+          <span style={{ transitionDelay: `${j * 60}ms` }}>
+            {isLast ? <em className="accent-serif">{word}</em> : word}
+          </span>
+        </span>
+        {j < words.length - 1 ? " " : ""}
       </span>
-      {j < words.length - 1 ? " " : ""}
-    </span>
-  ));
+    );
+  });
 
   const cls = inCap ? undefined : "split";
   return as === "h1" ? <h1 className={cls}>{content}</h1> : <h2 className={cls}>{content}</h2>;
@@ -316,13 +328,13 @@ export function OxygenAerSite() {
   const navRef = useRef<HTMLElement>(null);
   const linksRef = useRef<HTMLDivElement>(null);
   const indRef = useRef<HTMLElement>(null);
-  const techRef = useRef<HTMLElement>(null);
-  const fxRef = useRef<HTMLCanvasElement>(null);
   const tlRef = useRef<HTMLOListElement>(null);
   const journeyGridRef = useRef<HTMLDivElement>(null);
   const journeyMediaRef = useRef<HTMLElement>(null);
   const loadRef = useRef<HTMLDivElement>(null);
   const loadBarRef = useRef<HTMLElement>(null);
+  const progRef = useRef<HTMLDivElement>(null);
+  const mqTrackRef = useRef<HTMLDivElement>(null);
 
   const [status, setStatus] = useState(
     "This form does not send yet. It copies your enquiry so you can paste it into an email."
@@ -548,6 +560,7 @@ export function OxygenAerSite() {
       const H = cv.clientHeight;
       const cvTop = cv.offsetTop;
       const winH = window.innerHeight;
+      const docScrollH = document.documentElement.scrollHeight;
       const d = Math.min(2, window.devicePixelRatio || 1);
 
       const syncUi = dirtyScroll;
@@ -723,6 +736,15 @@ export function OxygenAerSite() {
         if (barRef.current) {
           barRef.current.style.transform = `scaleX(${t})`;
         }
+        if (progRef.current) {
+          const maxScroll = Math.max(1, docScrollH - winH);
+          const overall = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+          progRef.current.style.transform = `scaleX(${overall})`;
+        }
+        if (!still && mqTrackRef.current) {
+          const shift = -((window.scrollY % 960) * 0.18);
+          mqTrackRef.current.style.setProperty("--mq-shift", `${shift.toFixed(1)}px`);
+        }
         if (hintRef.current) {
           hintRef.current.style.opacity = t < 0.03 ? "1" : "0";
         }
@@ -789,6 +811,7 @@ export function OxygenAerSite() {
     );
 
     root.querySelectorAll<HTMLElement>(".s h2").forEach((el) => {
+      if (el.closest(".tech-v2-root")) return;
       unrevealed.add(el);
       io.observe(el);
     });
@@ -796,14 +819,17 @@ export function OxygenAerSite() {
     if (!still) {
       root
         .querySelectorAll<HTMLElement>(
-          ".s p, .g > div, .founders-grid > div, .tech-pillar, .tech-compare-wrap, .chip-list li, .apps-grid > div, .sdg-card, .subhead, .journey-frame, .journey-caption, .contact-aside > div, img, ol li, details, dl, form",
+          ".s p, .g > div, .vision-mission-grid > div, .founders-grid > div, .tech-compare-wrap, .chip-list li, .apps-grid > div, .research-chip, .sdg-graphic-card, .sdg-card, .subhead, .product-tagline, .journey-frame, .journey-caption, .contact-aside > div, img, ol li, details, dl, form",
         )
         .forEach((el) => {
           if (
             el.id === "st" ||
             el.id === "journey-img" ||
+            el.id === "sdg-img" ||
             el.classList.contains("faq-extra-item") ||
             el.classList.contains("brand-logo-img") ||
+            el.classList.contains("tech-compare-hint") ||
+            el.closest(".tech-v2-root") ||
             (el.closest("details") && el.tagName !== "DETAILS")
           ) {
             return;
@@ -833,7 +859,7 @@ export function OxygenAerSite() {
 
     labEls.forEach((el, j) => el.style.setProperty("--d", `${j * 80}ms`));
 
-    // Magnetic button hover on fine pointers
+    // Magnetic button hover on fine pointers (protected)
     const pointerHandlers: Array<{ el: HTMLElement; move: (e: PointerEvent) => void; leave: () => void }> = [];
     if (!still && window.matchMedia("(pointer: fine)").matches) {
       root.querySelectorAll<HTMLElement>(".btn").forEach((b) => {
@@ -848,69 +874,37 @@ export function OxygenAerSite() {
         b.addEventListener("pointerleave", leave);
         pointerHandlers.push({ el: b, move, leave });
       });
-    }
 
-    // 5. Drifting algae cells canvas inside #technology (active only when visible)
-    let algaeVis = false;
-    let algaeRaf = 0;
-    let algaeObserver: IntersectionObserver | null = null;
-    const fx = fxRef.current;
-    const g = fx?.getContext("2d");
-    const dots = Array.from({ length: 45 }, (_, idx) => [
-      ((idx * 53) % 100) / 100,
-      ((idx * 29) % 100) / 100,
-      1 + (idx % 3),
-    ]);
-
-    const tickAlgae = (t: number) => {
-      if (!algaeVis || !fx || !g) return;
-      const W = fx.clientWidth;
-      const H = fx.clientHeight;
-      if (W > 0 && H > 0) {
-        if (fx.width !== W || fx.height !== H) {
-          fx.width = W;
-          fx.height = H;
-        }
-        g.clearRect(0, 0, W, H);
-        g.fillStyle = "#A7D94B55";
-        for (const d of dots) {
-          g.beginPath();
-          g.arc(
-            d[0] * W + Math.sin(t / 2400 + d[1] * 9) * 18,
-            (((d[1] - (t * d[2]) / 400000) % 1) + 1) % 1 * H,
-            d[2],
-            0,
-            Math.PI * 2
-          );
-          g.fill();
-        }
-      }
-      algaeRaf = window.requestAnimationFrame(tickAlgae);
-    };
-
-    if (!still && techRef.current) {
-      algaeObserver = new IntersectionObserver((entries) => {
-        const v = entries[0]?.isIntersecting ?? false;
-        if (v && !algaeVis) {
-          algaeVis = true;
-          algaeRaf = window.requestAnimationFrame(tickAlgae);
-        } else if (!v) {
-          algaeVis = false;
-          window.cancelAnimationFrame(algaeRaf);
-        }
+      // Card-scoped spotlight & subtle tilt strictly on non-protected info cards (.fx-card)
+      root.querySelectorAll<HTMLElement>(".fx-card").forEach((card) => {
+        const move = (e: PointerEvent) => {
+          const r = card.getBoundingClientRect();
+          const px = e.clientX - r.left;
+          const py = e.clientY - r.top;
+          const nx = px / Math.max(1, r.width) - 0.5;
+          const ny = py / Math.max(1, r.height) - 0.5;
+          card.style.setProperty("--cx", `${px.toFixed(1)}px`);
+          card.style.setProperty("--cy", `${py.toFixed(1)}px`);
+          card.style.transform = `perspective(820px) rotateY(${(nx * 5.5).toFixed(2)}deg) rotateX(${(-ny * 5.5).toFixed(2)}deg) translateY(-2px)`;
+        };
+        const leave = () => {
+          card.style.transform = "";
+          card.style.removeProperty("--cx");
+          card.style.removeProperty("--cy");
+        };
+        card.addEventListener("pointermove", move);
+        card.addEventListener("pointerleave", leave);
+        pointerHandlers.push({ el: card, move, leave });
       });
-      algaeObserver.observe(techRef.current);
     }
 
     return () => {
       cancelled = true;
       window.clearTimeout(failSafeTimer);
       window.cancelAnimationFrame(rafDrawId);
-      window.cancelAnimationFrame(algaeRaf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       io.disconnect();
-      algaeObserver?.disconnect();
       pointerHandlers.forEach(({ el, move, leave }) => {
         el.removeEventListener("pointermove", move);
         el.removeEventListener("pointerleave", leave);
@@ -962,6 +956,7 @@ export function OxygenAerSite() {
 
   return (
     <div ref={rootRef} className="aer-root">
+      <div id="prog" ref={progRef} aria-hidden="true" />
       <div id="load" ref={loadRef}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -1073,56 +1068,61 @@ export function OxygenAerSite() {
         </div>
       </section>
 
+      <div className="mq" aria-hidden="true">
+        <div className="mq-track" ref={mqTrackRef}>
+          <div className="mq-inner">
+            <span>{MARQUEE_TEXT.repeat(2)}</span>
+            <span>{MARQUEE_TEXT.repeat(2)}</span>
+          </div>
+        </div>
+      </div>
+
       <section className="s" id="about">
-        <span className="section-kicker">
-          Redefining Air Purification Through Nature and Biotechnology
-        </span>
-        <SplitText text="Better air begins with a different way of thinking." />
-        <p>
-          OxyGenX AER is a biotechnology-driven innovation venture developing a bio-hybrid indoor
-          air purification system. By combining mechanical filtration with microalgae-based
-          photobioreactor technology, we aim to address indoor air quality challenges through an
-          integrated approach to particulate filtration and biological CO₂ utilization.
-        </p>
-        <div className="g">
-          <div>
-            <h3>Our Approach</h3>
+        <div className="about-hero-split">
+          <div className="about-hero-left">
+            <span className="section-kicker">
+              Redefining Air Purification Through Nature and Biotechnology
+            </span>
+            <SplitText text="Better air begins with a different way of thinking." accentLast />
             <p>
-              What started as an idea to rethink conventional purifiers grew into a multidisciplinary
-              team uniting environmental biotechnology and air-handling design.
+              OxyGenX AER is a biotechnology-driven innovation venture developing a bio-hybrid indoor
+              air purification system.
+            </p>
+            <p className="section-lead-gap">
+              By combining mechanical filtration with microalgae-based photobioreactor technology, we
+              aim to address indoor air quality challenges through an integrated approach to particulate
+              filtration and biological CO₂ utilization.
             </p>
           </div>
-          <div>
+          <BioHeroVisual />
+        </div>
+        <div className="vision-mission-grid">
+          <div className="fx-card vm-card">
+            <span className="vm-index">01</span>
             <h3>Our Vision</h3>
             <p>
               To advance biotechnology-driven solutions for cleaner, healthier and more sustainable
               indoor environments.
             </p>
           </div>
-          <div>
+          <div className="fx-card vm-card">
+            <span className="vm-index">02</span>
             <h3>Our Mission</h3>
             <p>
               To develop innovative bio-hybrid technologies through scientific research, engineering
               and continuous experimentation.
             </p>
           </div>
-          <div>
-            <h3>Global Alignment</h3>
-            <p>
-              Designed around five United Nations Sustainable Development Goals spanning respiratory
-              health, clean innovation, urban resilience, responsible materials, and climate action.
-            </p>
-          </div>
         </div>
 
         <h3 className="subhead">Meet Our Founders</h3>
         <p className="sublead">
-          Three innovators united by a vision to combine biotechnology and engineering for a
-          cleaner, more sustainable future.
+          Meet the team behind OxyGenX AER — three innovators united by a vision to combine
+          biotechnology and engineering for a cleaner, more sustainable future.
         </p>
         <div className="founders-grid">
           {FOUNDERS.map((founder) => (
-            <div key={founder.name} className="founder-card">
+            <div key={founder.name} className="founder-card fx-card">
               <span className="founder-index">{founder.index}</span>
               <h3>{founder.name}</h3>
               <span className="founder-role">{founder.role}</span>
@@ -1132,171 +1132,104 @@ export function OxygenAerSite() {
         </div>
       </section>
 
-      <section className="s d" id="technology" ref={techRef}>
-        <canvas id="fx" ref={fxRef} aria-hidden="true" />
-        <span className="section-kicker">Two Technologies. One Vision.</span>
-        <SplitText text="Nature-Inspired Science. Engineered Innovation." />
-        <p>
-          OxyGenX AER integrates two complementary technologies into a unified bio-hybrid air
-          purification system, pairing physical particulate filtration with a living microalgae
-          photobioreactor.
-        </p>
+      <TechnologySection>
+        {/* Preserved Official DOCX Page 5 Comparison Matrix */}
+        <div className="tech-compare-section">
+          <h3 className="subhead">What Makes OxyGenX AER Different?</h3>
+          <p className="sublead">
+            Two Technologies. One Integrated Solution. OxyGenX AER brings together mechanical air
+            filtration and microalgae-based biotechnology in a unified bio-hybrid system.
+          </p>
 
-        <div className="tech-hero-grid">
-          <div className="tech-pillars">
-            <div className="tech-pillar">
-              <h3>Mechanical Air Filtration</h3>
-              <p>Captures airborne particulate pollutants through an advanced filtration system.</p>
-            </div>
-            <div className="tech-pillar">
-              <h3>Microalgae Biotechnology</h3>
-              <p>
-                Utilizes photosynthetic microalgae to absorb CO₂ and release oxygen through
-                photosynthesis.
-              </p>
-            </div>
-            <div className="tech-pillar">
-              <h3>Bio-Hybrid Integration</h3>
-              <p>
-                Combines mechanical filtration and biological processes into one integrated system
-                for sustainable air purification.
-              </p>
-            </div>
-          </div>
-
-          <svg
-            className="tech-diagram"
-            viewBox="0 0 340 390"
-            role="img"
-            aria-label="Illustrative air path: intake, filtration, algae chamber, release"
-          >
-            <path
-              id="p"
-              d="M20 350H170V40H320"
-              fill="none"
-              stroke="#DCE8D955"
-              strokeWidth="2"
-              strokeDasharray="4 6"
-            />
-            <g fill="#0B211B" stroke="#A7D94B">
-              <rect x="100" y="80" width="140" height="100" rx="8" />
-              <rect x="100" y="220" width="140" height="60" rx="8" />
-            </g>
-            <g fill="#F6F6F0" fontSize="13" textAnchor="middle">
-              <text x="170" y="135">
-                Algae uses CO₂
-              </text>
-              <text x="170" y="254">
-                Filtration
-              </text>
-              <text x="70" y="375">
-                Indoor air enters
-              </text>
-              <text x="270" y="25">
-                Treated air leaves
-              </text>
-            </g>
-            <circle r="5" fill="#A7D94B">
-              <animateMotion dur="5s" repeatCount="indefinite">
-                <mpath href="#p" />
-              </animateMotion>
-            </circle>
-          </svg>
-        </div>
-
-        <h3 className="subhead">What Makes OxyGenX AER Different?</h3>
-        <p className="sublead">
-          Two Technologies. One Integrated Solution — mechanical particulate filtration paired with
-          living microalgae biotechnology.
-        </p>
-
-        <div className="tech-compare-wrap">
-          <table className="tech-compare">
-            <thead>
-              <tr>
-                <th scope="col">Feature</th>
-                <th scope="col">Conventional</th>
-                <th scope="col">Algae-Based</th>
-                <th scope="col" className="is-highlight">
-                  OxyGenX AER
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARISON_ROWS.map((row) => (
-                <tr key={row.feature}>
-                  <td>{row.feature}</td>
-                  <td>
-                    <CompareCell state={row.conventional} label={row.conventionalLabel} />
-                  </td>
-                  <td>
-                    <CompareCell state={row.algae} label={row.algaeLabel} />
-                  </td>
-                  <td className="is-highlight">
-                    <CompareCell state={row.oxygenx} label={row.oxygenxLabel} />
-                  </td>
+          <p className="tech-compare-hint">
+            Swipe horizontally to compare all columns →
+          </p>
+          <div className="tech-compare-wrap">
+            <table className="tech-compare">
+              <thead>
+                <tr>
+                  <th scope="col">Feature</th>
+                  <th scope="col">Conventional</th>
+                  <th scope="col">Algae-Based</th>
+                  <th scope="col" className="is-highlight">
+                    OxyGenX AER
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {COMPARISON_ROWS.map((row) => (
+                  <tr key={row.feature}>
+                    <td>{row.feature}</td>
+                    <td>
+                      <CompareCell state={row.conventional} label={row.conventionalLabel} />
+                    </td>
+                    <td>
+                      <CompareCell state={row.algae} label={row.algaeLabel} />
+                    </td>
+                    <td className="is-highlight">
+                      <CompareCell state={row.oxygenx} label={row.oxygenxLabel} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-
-        <p style={{ marginTop: 22 }}>
-          <small>
-            Illustrative airflow path. Underlying biological CO₂ utilization and mechanical
-            filtration principles are supported by scientific research; integrated system performance
-            remains subject to prototype testing and validation.
-          </small>
-        </p>
-      </section>
+      </TechnologySection>
 
       <section className="s" id="product">
-        <span className="section-kicker">Cleaner Air. Healthier Living. Greener Future.</span>
-        <SplitText text="OxyGenX AER" />
+        <span className="section-kicker">Our Product</span>
+        <SplitText text="OxyGenX AER" accentLast />
         <p className="product-lead">
           OxyGenX AER brings together engineering and biotechnology in a single innovative system,
           integrating advanced air filtration with living microalgae to tackle indoor air pollution
           while supporting a more sustainable approach to air purification.
         </p>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          id="hero"
-          src="/aer/stills/img_0.webp"
-          width={1376}
-          height={768}
-          alt="OxyGenX AER assembled on a wooden table"
-        />
-        <div className="g">
-          <div>
+        <div className="product-img-frame">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            id="hero"
+            src="/aer/stills/img_0.webp"
+            width={1376}
+            height={768}
+            alt="OxyGenX AER assembled on a wooden table"
+          />
+        </div>
+        <div className="g product-highlights">
+          <div className="fx-card">
             <h3>Living chamber</h3>
             <p>A transparent photobioreactor vessel that keeps the green culture in view.</p>
           </div>
-          <div>
+          <div className="fx-card">
             <h3>Layered filtration</h3>
             <p>Multi-stage mechanical filtration and activated carbon pathway built in.</p>
           </div>
-          <div>
+          <div className="fx-card">
             <h3>Where it fits</h3>
             <p>Designed for homes, offices, classrooms, clinics, laboratories and public rooms.</p>
           </div>
         </div>
-        <div className="g">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            id="g1"
-            src="/aer/stills/img_1.webp"
-            width={1376}
-            height={768}
-            alt="Chamber lifted from the base"
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            id="g2"
-            src="/aer/stills/img_2.webp"
-            width={1376}
-            height={768}
-            alt="Full exploded view"
-          />
+        <div className="g product-gallery">
+          <div className="product-img-frame">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              id="g1"
+              src="/aer/stills/img_1.webp"
+              width={1376}
+              height={768}
+              alt="Chamber lifted from the base"
+            />
+          </div>
+          <div className="product-img-frame">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              id="g2"
+              src="/aer/stills/img_2.webp"
+              width={1376}
+              height={768}
+              alt="Full exploded view"
+            />
+          </div>
         </div>
 
         <h3 className="subhead">Key Features</h3>
@@ -1311,7 +1244,7 @@ export function OxygenAerSite() {
           ))}
         </ul>
 
-        <h3 className="subhead">Benefits &amp; Design Intent</h3>
+        <h3 className="subhead">Benefits</h3>
         <ul className="chip-list">
           {SYSTEM_BENEFITS.map((benefit) => (
             <li key={benefit}>
@@ -1322,15 +1255,16 @@ export function OxygenAerSite() {
             </li>
           ))}
         </ul>
+        <p className="product-tagline">Cleaner Air. Healthier Living. Greener Future.</p>
         <p className="benefits-note">
-          *Target filtration performance for VOCs, SOx, and NOx, as well as integrated system CADR,
-          is subject to ongoing prototype testing and laboratory validation.
+          *VOC, SOx, and NOx removal claims, along with integrated system CADR, are subject to
+          ongoing prototype testing and laboratory validation.
         </p>
 
         <h3 className="subhead">Potential Applications</h3>
         <div className="apps-grid">
           {APPLICATIONS.map((app) => (
-            <div key={app.num}>
+            <div key={app.num} className="fx-card app-card">
               <span className="app-num">{app.num}</span>
               <h3>{app.title}</h3>
               <p>{app.detail}</p>
@@ -1339,7 +1273,7 @@ export function OxygenAerSite() {
         </div>
 
         <h3 className="subhead">Specifications</h3>
-        <dl id="spec">
+        <dl id="spec" className="spec-card">
           {AER_SPEC_ROWS.map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
@@ -1354,23 +1288,23 @@ export function OxygenAerSite() {
 
       <section className="s so" id="research">
         <span className="section-kicker">Science, Validation &amp; Global Impact</span>
-        <SplitText text="What we are validating." />
-        <div className="g">
-          <div>
+        <SplitText text="Innovation Driven by Scientific Exploration." accentLast />
+        <div className="g research-pillars">
+          <div className="fx-card">
             <h3>Microalgae Photobioreactor</h3>
             <p>
               Cultivating photosynthetic microalgae under controlled lighting and liquid conditions
               to convert CO₂ and light into biomass and released oxygen.
             </p>
           </div>
-          <div>
+          <div className="fx-card">
             <h3>Bio-Hybrid Engineering</h3>
             <p>
               Integrating mechanical HEPA 13 particulate capture and activated carbon pathways with
               an illuminated biological chamber in one compact enclosure.
             </p>
           </div>
-          <div>
+          <div className="fx-card">
             <h3>Scientific Grounding &amp; Validation</h3>
             <p>
               Microalgal photosynthesis and mechanical filtration are established scientific fields;
@@ -1378,7 +1312,7 @@ export function OxygenAerSite() {
               prototype testing.
             </p>
           </div>
-          <div>
+          <div className="fx-card">
             <h3>Recognition &amp; IP Progress</h3>
             <p>
               Supported by an SSIP grant, recognized at Venture Tank 2026 (Winner) and Biothon 2026
@@ -1387,21 +1321,47 @@ export function OxygenAerSite() {
           </div>
         </div>
 
-        <h3 className="subhead">OxyGenX AER Supports 5 UN Sustainable Development Goals</h3>
+        <div className="research-focus-grid" aria-label="Research and development focus areas">
+          {RESEARCH_FOCUS.map((item, idx) => (
+            <div key={item} className="research-chip fx-card">
+              <span className="research-chip-num">{String(idx + 1).padStart(2, "0")}</span>
+              <span>{item}</span>
+            </div>
+          ))}
+        </div>
+
+        <h3 className="subhead">
+          OxyGenX AER Supports 5 United Nations Sustainable Development Goals
+        </h3>
         <p className="sublead">
           Our innovation aligns with five UN Sustainable Development Goals (SDGs), promoting
           healthier indoor environments, sustainable biotechnology and responsible environmental
           practices.
         </p>
+
+        <figure className="sdg-graphic-card">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            id="sdg-img"
+            src="/images/oxygenx/oxygenx-sdg-goals.jpg"
+            width={1536}
+            height={1024}
+            alt="OxyGenX AER alignment with 5 UN Sustainable Development Goals: SDG 3, 9, 11, 12, and 13"
+          />
+        </figure>
+
         <div className="sdg-grid">
           {UN_SDGS.map((sdg) => (
-            <div key={sdg.num} className="sdg-card">
+            <div key={sdg.num} className="sdg-card fx-card">
               <span className="sdg-num">{sdg.num}</span>
               <h3>{sdg.title}</h3>
               <p>{sdg.detail}</p>
             </div>
           ))}
         </div>
+        <p className="benefits-note">
+          These are areas of alignment, not UN endorsement or certification.
+        </p>
         <p className="sdg-tagline">
           <span className="soft-highlight">Made in India</span>
           <span>
@@ -1412,8 +1372,8 @@ export function OxygenAerSite() {
       </section>
 
       <section className="s" id="journey">
-        <span className="section-kicker">From an Idea to an Innovation</span>
-        <SplitText text="Our journey" />
+        <span className="section-kicker">Our Journey</span>
+        <SplitText text="From an Idea to an Innovation" accentLast />
         <div className="journey-grid" ref={journeyGridRef}>
           <div className="journey-content">
             <div className="journey-intro">
@@ -1429,8 +1389,9 @@ export function OxygenAerSite() {
               Our Milestones &amp; Achievements
             </h3>
             <ol id="tl" ref={tlRef}>
-              {MILESTONES.map((milestone) => (
-                <li key={milestone.title}>
+              {MILESTONES.map((milestone, idx) => (
+                <li key={milestone.title} className="milestone-card fx-card">
+                  <span className="milestone-num">{String(idx + 1).padStart(2, "0")}</span>
                   <h3>{milestone.title}</h3>
                   <p>{milestone.detail}</p>
                 </li>
@@ -1450,8 +1411,8 @@ export function OxygenAerSite() {
               />
             </div>
             <figcaption className="journey-caption">
-              Our Journey — The original OxyGenX AER prototype uniting perforated mechanical
-              filtration with an illuminated microalgae photobioreactor.
+              Current OxyGenX AER prototype uniting perforated mechanical filtration with an
+              illuminated microalgae photobioreactor. Results will be added once documented.
             </figcaption>
           </figure>
         </div>

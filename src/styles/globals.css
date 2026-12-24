@@ -86,7 +86,11 @@ body::before {
   align-items: center;
   gap: 20px;
   padding: 0 4vw;
-  background: #f6f6f0ee;
+  background: rgba(246, 246, 240, 0.94);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid rgba(11, 33, 27, 0.08);
+  box-shadow: 0 8px 30px rgba(11, 33, 27, 0.05);
   white-space: nowrap;
   font-size: 14px;
 }
@@ -2293,10 +2297,10 @@ img.rv.in {
     min-width: 0;
     overflow-x: auto;
     gap: 16px;
-    padding-right: 14px;
+    padding: 6px 14px 6px 10px;
     scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
-    mask-image: linear-gradient(90deg, #000 88%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10px, #000 88%, transparent);
   }
 
   .aer-nav-links::-webkit-scrollbar {
@@ -2430,6 +2434,1499 @@ img.rv.in {
   }
 }
 
+/* ============================================================================
+   PHASE 2: PREMIUM GLASS, BOTANICAL GRADIENTS, MARQUEE & SCOPED MOTION LAYER
+   Protected elements (.btn, cursor effects, #home/#load, #contact, #faq) are
+   intentionally untouched.
+   ============================================================================ */
+
+#prog {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 12;
+  background: linear-gradient(90deg, var(--a), #bfe77d, #6cc9a4);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.accent-serif {
+  font-family: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  letter-spacing: -0.01em;
+  color: #5f8c1d;
+}
+
+#technology .accent-serif {
+  color: var(--a);
+}
+
+#research .accent-serif {
+  color: #366418;
+}
+
+/* Marquee Bio-Ribbon between #home and #about */
+.mq {
+  overflow: hidden;
+  background: var(--a);
+  color: var(--f);
+  padding: 15px 0;
+  border-top: 1px solid rgba(11, 33, 27, 0.14);
+  border-bottom: 1px solid rgba(11, 33, 27, 0.14);
+  position: relative;
+  z-index: 2;
+}
+
+.mq-track {
+  transform: translate3d(var(--mq-shift, 0px), 0, 0);
+  will-change: transform;
+}
+
+.mq-inner {
+  display: inline-flex;
+  width: max-content;
+  white-space: nowrap;
+  font-family: var(--font-cormorant), Cormorant, Georgia, serif;
+  font-size: clamp(22px, 3vw, 36px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  animation: mqScroll 28s linear infinite;
+}
+
+.mq:hover .mq-inner {
+  animation-play-state: paused;
+}
+
+.mq-inner span {
+  padding-right: 0.45em;
+}
+
+@keyframes mqScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Refined Card Surface: Glass + Masked Gradient Rim + Pointer Spotlight */
+.fx-card {
+  position: relative;
+  isolation: isolate;
+  border-radius: 18px;
+  padding: 24px;
+  background:
+    radial-gradient(
+      260px circle at var(--cx, -400px) var(--cy, -400px),
+      rgba(167, 217, 75, 0.22),
+      transparent 70%
+    ),
+    rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(11, 33, 27, 0.09);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 18px 44px -26px rgba(11, 33, 27, 0.22);
+  will-change: transform;
+}
+
+.fx-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.9),
+    rgba(255, 255, 255, 0) 38%,
+    rgba(167, 217, 75, 0) 64%,
+    rgba(167, 217, 75, 0.62)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fx-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.fx-card.in {
+  transition:
+    opacity 0.9s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
+}
+
+.fx-card:hover {
+  transition-delay: 0ms !important;
+  transition-duration: 0.2s !important;
+  border-color: rgba(11, 33, 27, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 24px 52px -24px rgba(11, 33, 27, 0.3);
+}
+
+.fx-card--dark {
+  background:
+    radial-gradient(
+      260px circle at var(--cx, -400px) var(--cy, -400px),
+      rgba(167, 217, 75, 0.2),
+      transparent 72%
+    ),
+    rgba(255, 255, 255, 0.055);
+  border-color: rgba(220, 232, 217, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 46px -26px rgba(0, 0, 0, 0.55);
+}
+
+.fx-card--dark::before {
+  background: linear-gradient(
+    155deg,
+    rgba(220, 232, 217, 0.36),
+    rgba(255, 255, 255, 0) 38%,
+    rgba(167, 217, 75, 0) 64%,
+    rgba(167, 217, 75, 0.55)
+  );
+}
+
+.fx-card--dark:hover {
+  border-color: rgba(167, 217, 75, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 24px 54px -22px rgba(0, 0, 0, 0.65);
+}
+
+/* #about — Botanical Gradient + Two-Column Bio-Hero + Vision/Mission + Founders */
+#about {
+  background: linear-gradient(160deg, var(--i) 52%, #e1f1eb 100%);
+}
+
+.about-hero-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(32px, 4.5vw, 68px);
+  align-items: center;
+}
+
+.about-hero-left {
+  min-width: 0;
+}
+
+/* Scoped Bio-Hero Visual (sourced from oxygenx-hero-complete.html) */
+.bio-hero-card {
+  --bh-forest: #0b211b;
+  --bh-algae: #a7d94b;
+  --bh-leaf: #7fae2e;
+  --bh-ink: #17231e;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: clamp(440px, 37vw, 560px);
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(34px, 5cqi, 54px) clamp(20px, 4.5cqi, 40px);
+  border-radius: 22px;
+  background: var(--bh-forest) url("/aer/bio-hero-poster.jpg") center / cover no-repeat;
+  border: 1px solid rgba(11, 33, 27, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 28px 64px -30px rgba(11, 33, 27, 0.38);
+  color: #fff;
+  font: 400 clamp(14px, 2.35cqi, 17px) / 1.6 var(--font-manrope), "Manrope", sans-serif;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.62);
+}
+
+.bio-hero-bg {
+  position: absolute;
+  z-index: -3;
+  left: 0;
+  top: -6%;
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  object-position: center;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.bio-hero-shade {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 30%, #a7d94b30, transparent 32%),
+    radial-gradient(circle at 80% 70%, #5fc8c044, transparent 36%),
+    radial-gradient(ellipse at 50% 50%, rgba(11, 33, 27, 0.58) 0%, rgba(11, 33, 27, 0.34) 72%),
+    #0b211b66;
+  animation: bioHeroAurora 11s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.bio-hero-glow {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, #a7d94b2e, transparent 65%);
+  opacity: 0;
+  transform: translate3d(-999px, -999px, 0);
+  transition: opacity 0.3s ease;
+}
+
+.bio-hero-glow.is-active {
+  opacity: 1;
+}
+
+.bio-hero-bubbles {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bio-hero-bubble {
+  position: absolute;
+  bottom: -30px;
+  border: 1px solid var(--bh-algae);
+  border-radius: 50%;
+  opacity: 0.45;
+  animation: bioHeroRise linear infinite;
+}
+
+.bio-hero-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Liquid glass */
+.bio-hero-glass {
+  position: relative;
+  background: #ffffff1a;
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: inset 0 1px 1px #ffffff55, 0 18px 50px -30px #000b;
+}
+
+.bio-hero-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: linear-gradient(170deg, #fffc, #fff0 35%, #fff0 65%, #a7d94b99);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.bio-hero-tag {
+  font: 400 clamp(11px, 2cqi, 13px) / 1.2 var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-left: 2px solid var(--bh-algae);
+  padding: 8px 14px;
+  margin-bottom: clamp(16px, 3cqi, 24px);
+  color: #fff;
+}
+
+:where(.aer-root) .bio-hero-card h3.bio-hero-title {
+  font-family: var(--font-sora), "Sora", sans-serif;
+  font-weight: 600;
+  font-size: clamp(26px, 7.1cqi, 52px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  max-width: 13ch;
+  margin: 0;
+  color: #fff;
+}
+
+.bio-hero-word {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(40px) rotate(4deg);
+}
+
+.bio-hero-card.is-visible .bio-hero-word {
+  animation: bioHeroWord 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+
+.bio-hero-em {
+  font-family: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.12em;
+  color: #b8e866;
+  text-shadow: 0 2px 22px rgba(4, 16, 12, 0.78);
+}
+
+.bio-hero-copy {
+  font: 400 clamp(14.5px, 2.7cqi, 17.5px) / 1.65 var(--font-manrope), "Manrope", sans-serif;
+  max-width: 34ch;
+  margin: clamp(18px, 3.2cqi, 26px) 0;
+  color: #fff;
+  opacity: 0;
+}
+
+.bio-hero-card.is-visible .bio-hero-copy {
+  animation: bioHeroFade 1s 1s both;
+}
+
+:where(.aer-root) .bio-hero-btn {
+  display: inline-block;
+  margin: 4px 0 0;
+  padding: clamp(11px, 2cqi, 14px) clamp(22px, 4cqi, 30px);
+  border-radius: 40px;
+  color: #fff;
+  text-decoration: none;
+  font: 400 clamp(13.5px, 2.35cqi, 16px) / 1.3 var(--font-manrope), "Manrope", sans-serif;
+  transition: transform 0.25s ease, background 0.25s ease;
+  opacity: 0;
+}
+
+.bio-hero-card.is-visible .bio-hero-btn {
+  opacity: 1;
+  animation: bioHeroFade 1s 1.2s backwards;
+}
+
+.bio-hero-btn:hover {
+  background: #ffffff29;
+}
+
+.bio-hero-btn::after {
+  content: "↗";
+  margin-left: 12px;
+}
+
+.bio-hero-small {
+  display: block;
+  font: 400 clamp(11px, 2cqi, 13px) / 1.3 var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-top: clamp(14px, 2.6cqi, 18px);
+  color: #fff;
+}
+
+@keyframes bioHeroRise {
+  to {
+    transform: translate3d(30px, -720px, 0);
+  }
+}
+
+@keyframes bioHeroAurora {
+  to {
+    transform: scale(1.15) translate(4%, -3%);
+  }
+}
+
+@keyframes bioHeroWord {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(40px) rotate(4deg);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes bioHeroFade {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1024px) {
+  .about-hero-split {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(24px, 3.6vw, 40px);
+  }
+
+  .bio-hero-card {
+    min-height: 410px;
+  }
+}
+
+@media (max-width: 900px) {
+  .about-hero-split {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .bio-hero-card {
+    min-height: clamp(390px, 68vw, 520px);
+  }
+}
+
+@media (max-width: 700px) {
+  .bio-hero-card {
+    min-height: 400px;
+    border-radius: 18px;
+    padding: 36px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bio-hero-bubbles,
+  .bio-hero-glow {
+    display: none;
+  }
+
+  .bio-hero-word,
+  .bio-hero-copy,
+  .bio-hero-btn {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .bio-hero-bg {
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .bio-hero-shade {
+    animation: none !important;
+  }
+}
+
+.section-lead-gap {
+  margin-top: 14px;
+}
+
+.vision-mission-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 38px;
+}
+
+.vm-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.vm-index {
+  font: 500 12.5px/1 var(--font-source-code-pro), "Source Code Pro", monospace;
+  letter-spacing: 0.08em;
+  color: #557d18;
+}
+
+#about .founders-grid {
+  gap: 24px;
+}
+
+#about .founder-card {
+  border-top: 1px solid rgba(11, 33, 27, 0.09);
+  padding: 24px;
+}
+
+/* ============================================================================
+   #technology — Updated Bio-Hybrid Column Physics & Interactive Architecture
+   Scoped strictly under #technology / .tech-v2-* (no global overrides).
+   ============================================================================ */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+section.s.tech-v2-section {
+  --tv-forest: #0b211b;
+  --tv-abyss: #061410;
+  --tv-algae: #a7d94b;
+  --tv-bioglow: #c8f568;
+  --tv-sage: #dce8d9;
+  --tv-ivory: #f6f6f0;
+  --tv-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --tv-ease-spring: cubic-bezier(0.25, 1, 0.5, 1);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100vh;
+  padding: clamp(64px, 8vw, 112px) clamp(20px, 5vw, 48px);
+  background-color: var(--tv-forest);
+  background-image:
+    radial-gradient(circle at 50% -10%, rgba(167, 217, 75, 0.08) 0%, transparent 58%),
+    linear-gradient(rgba(220, 232, 217, 0.038) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(220, 232, 217, 0.038) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+  color: var(--tv-ivory);
+  font-family: var(--font-manrope), "Manrope", sans-serif;
+}
+
+.tech-v2-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.tech-v2-inner {
+  position: relative;
+  z-index: 10;
+  max-width: 1220px;
+  margin: 0 auto;
+  display: grid;
+  gap: clamp(48px, 5vw, 64px);
+}
+
+.tech-v2-extras {
+  position: relative;
+  z-index: 10;
+  max-width: 1220px;
+  margin: 0 auto;
+}
+
+.tech-v2-header-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 48px);
+  align-items: end;
+}
+
+.tech-v2-header-title {
+  grid-column: span 7;
+  display: grid;
+  gap: 16px;
+}
+
+.tech-v2-header-copy {
+  grid-column: span 5;
+}
+
+.tech-v2-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--tv-algae);
+}
+
+.tech-v2-kicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--tv-algae);
+  flex-shrink: 0;
+}
+
+#technology h2.tech-v2-headline {
+  font-family: var(--font-sora), "Sora", sans-serif;
+  font-weight: 500;
+  font-size: clamp(2rem, 4.2vw, 3.3rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  max-width: 16ch;
+  margin: 0;
+  color: var(--tv-ivory);
+}
+
+.tech-v2-algae {
+  color: var(--tv-algae);
+}
+
+#technology p.tech-v2-intro {
+  font-family: var(--font-manrope), "Manrope", sans-serif;
+  font-size: clamp(15px, 1.3vw, 16px);
+  line-height: 1.625;
+  color: rgba(220, 232, 217, 0.8);
+  max-width: none;
+  margin: 0;
+}
+
+/* Kinetic typography & reveals */
+.tech-v2-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+}
+
+.tech-v2-w > span {
+  display: inline-block;
+  transition: transform 0.85s var(--tv-ease-out-expo), opacity 0.7s ease;
+  will-change: transform, opacity;
+}
+
+.tech-v2-split:not(.is-in) .tech-v2-w > span {
+  transform: translateY(105%);
+  opacity: 0;
+}
+
+.tech-v2-rv {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition: opacity 0.75s ease, transform 0.9s var(--tv-ease-out-expo);
+}
+
+.tech-v2-rv.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Frosted Liquid-Glass Stage with rotating border beam & pointer spotlight */
+.tech-v2-stage {
+  position: relative;
+  border-radius: 28px;
+  padding: clamp(20px, 3.2vw, 40px);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(32px, 4vw, 48px);
+  align-items: center;
+  background: linear-gradient(
+    160deg,
+    rgba(11, 33, 27, 0.72) 0%,
+    rgba(6, 20, 16, 0.88) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow:
+    0 28px 72px -24px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 0 rgba(220, 232, 217, 0.12);
+}
+
+.tech-v2-stage::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    rgba(220, 232, 217, 0.1) 0deg,
+    rgba(220, 232, 217, 0.1) 300deg,
+    rgba(167, 217, 75, 0.65) 338deg,
+    rgba(220, 232, 217, 0.1) 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: techV2RotateBeam 11s linear infinite;
+}
+
+@keyframes techV2RotateBeam {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.tech-v2-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.tech-v2-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--spot-opacity, 0);
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(167, 217, 75, 0.1),
+    transparent 70%
+  );
+  transition: opacity 0.35s ease;
+  z-index: 1;
+}
+
+/* Left simulator column */
+.tech-v2-sim-col {
+  grid-column: span 6;
+  position: relative;
+  z-index: 10;
+  display: grid;
+  gap: 16px;
+}
+
+.tech-v2-viewport {
+  width: 100%;
+  aspect-ratio: 4 / 4.3;
+  max-width: 440px;
+  margin: 0 auto;
+  border-radius: 16px;
+  border: 1px solid rgba(220, 232, 217, 0.12);
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(13, 39, 31, 0.52) 0%,
+    rgba(5, 17, 13, 0.82) 82%
+  );
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+.tech-v2-viewport[data-mode="blueprint"] {
+  background:
+    linear-gradient(rgba(167, 217, 75, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(167, 217, 75, 0.05) 1px, transparent 1px),
+    rgba(4, 15, 12, 0.96);
+  background-size: 20px 20px, 20px 20px, 100% 100%;
+  border-color: rgba(167, 217, 75, 0.3);
+}
+
+.tech-v2-sim-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tech-v2-controls-bar {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.tech-v2-seg-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(6, 20, 16, 0.8);
+  border: 1px solid rgba(220, 232, 217, 0.12);
+}
+
+.tech-v2-seg-btn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: rgba(220, 232, 217, 0.7);
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.tech-v2-seg-btn:hover {
+  color: var(--tv-ivory);
+}
+
+.tech-v2-seg-btn[aria-pressed="true"] {
+  background: rgba(167, 217, 75, 0.16);
+  color: var(--tv-bioglow);
+}
+
+/* Right step selector & readout column */
+.tech-v2-info-col {
+  grid-column: span 6;
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.tech-v2-tablist {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border-radius: 16px;
+  background: rgba(6, 20, 16, 0.8);
+  border: 1px solid rgba(220, 232, 217, 0.12);
+}
+
+.tech-v2-tab-glider {
+  position: absolute;
+  border-radius: 12px;
+  background: var(--tv-algae);
+  box-shadow: 0 4px 18px -4px rgba(167, 217, 75, 0.5);
+  transition:
+    left 0.42s var(--tv-ease-spring),
+    top 0.42s var(--tv-ease-spring),
+    width 0.42s var(--tv-ease-spring),
+    height 0.42s var(--tv-ease-spring),
+    opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+}
+
+.tech-v2-tab-btn {
+  position: relative;
+  z-index: 10;
+  padding: 10px 8px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: rgba(220, 232, 217, 0.75);
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.22s ease;
+}
+
+.tech-v2-tab-btn:hover {
+  color: var(--tv-ivory);
+}
+
+.tech-v2-tab-btn.is-active,
+.tech-v2-tab-btn.is-active:hover {
+  color: var(--tv-forest);
+  font-weight: 600;
+}
+
+.tech-v2-readout {
+  display: grid;
+  gap: 14px;
+  min-height: 155px;
+  align-content: start;
+}
+
+.tech-v2-swap-enter {
+  animation: techV2StepSwap 0.42s var(--tv-ease-out-expo) both;
+}
+
+@keyframes techV2StepSwap {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tech-v2-flow-badge {
+  display: block;
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--tv-algae);
+}
+
+#technology h3.tech-v2-flow-title {
+  font-family: var(--font-sora), "Sora", sans-serif;
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: var(--tv-ivory);
+  margin: 0;
+}
+
+#technology p.tech-v2-flow-body {
+  font-family: var(--font-manrope), "Manrope", sans-serif;
+  font-size: clamp(15px, 1.3vw, 16px);
+  line-height: 1.625;
+  color: rgba(220, 232, 217, 0.8);
+  max-width: none;
+  margin: 0;
+}
+
+.tech-v2-meta-foot {
+  display: grid;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(220, 232, 217, 0.12);
+}
+
+.tech-v2-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tech-v2-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(220, 232, 217, 0.7);
+}
+
+.tech-v2-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tech-v2-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.tech-v2-swatch--dust {
+  background: #d9a76a;
+}
+
+.tech-v2-swatch--co2 {
+  background: #8cb8a8;
+}
+
+.tech-v2-swatch--air {
+  background: var(--tv-algae);
+}
+
+.tech-v2-cycle-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tech-v2-cycle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(220, 232, 217, 0.15);
+  background: rgba(6, 20, 16, 0.6);
+  color: rgba(220, 232, 217, 0.8);
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.22s ease, color 0.22s ease;
+}
+
+.tech-v2-cycle-btn:hover {
+  border-color: rgba(167, 217, 75, 0.5);
+  color: var(--tv-algae);
+}
+
+.tech-v2-cycle-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(220, 232, 217, 0.35);
+}
+
+.tech-v2-cycle-dot.is-on {
+  background: var(--tv-algae);
+}
+
+.tech-v2-nav-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(220, 232, 217, 0.15);
+  background: rgba(6, 20, 16, 0.6);
+  color: rgba(220, 232, 217, 0.8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: border-color 0.22s ease, color 0.22s ease;
+}
+
+.tech-v2-nav-btn:hover {
+  border-color: var(--tv-algae);
+  color: var(--tv-algae);
+}
+
+.tech-v2-progress-track {
+  height: 1.5px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(220, 232, 217, 0.12);
+  overflow: hidden;
+}
+
+.tech-v2-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--tv-algae);
+}
+
+#technology p.tech-v2-disclaimer {
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  line-height: 1.625;
+  color: rgba(220, 232, 217, 0.55);
+  max-width: none;
+  margin: 0;
+}
+
+/* 3 Scientific Pillar Cards */
+.tech-v2-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.tech-v2-pillar {
+  position: relative;
+  border-radius: 16px;
+  padding: clamp(24px, 2.5vw, 28px);
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  background: rgba(8, 25, 20, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(220, 232, 217, 0.1);
+  transition:
+    transform 0.45s var(--tv-ease-out-expo),
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    opacity 0.75s ease;
+  cursor: pointer;
+}
+
+.tech-v2-pillar:hover,
+.tech-v2-pillar[data-linked-active="true"] {
+  transform: translateY(-4px);
+  background: rgba(11, 33, 27, 0.8);
+  border-color: rgba(167, 217, 75, 0.42);
+}
+
+.tech-v2-pillar-head {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tech-v2-pillar-code {
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--tv-algae);
+}
+
+.tech-v2-pillar-icon {
+  color: rgba(167, 217, 75, 0.85);
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.tech-v2-pillar:hover .tech-v2-pillar-icon {
+  transform: scale(1.1);
+}
+
+.tech-v2-pillar-body {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  gap: 10px;
+}
+
+#technology h3.tech-v2-pillar-title {
+  font-family: var(--font-sora), "Sora", sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  color: var(--tv-ivory);
+  margin: 0;
+}
+
+#technology p.tech-v2-pillar-copy {
+  font-family: var(--font-manrope), "Manrope", sans-serif;
+  font-size: clamp(14px, 1.15vw, 15px);
+  line-height: 1.625;
+  color: rgba(220, 232, 217, 0.75);
+  max-width: none;
+  margin: 0;
+}
+
+.tech-v2-pillar-laser {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--tv-algae), transparent);
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 0.5s var(--tv-ease-out-expo), opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.tech-v2-pillar:hover .tech-v2-pillar-laser,
+.tech-v2-pillar[data-linked-active="true"] .tech-v2-pillar-laser {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+#technology :focus-visible {
+  outline: 2px solid var(--tv-algae);
+  outline-offset: 2px;
+}
+
+/* Preserved Comparison Matrix */
+.tech-compare-section {
+  margin-top: 84px;
+  padding-top: 8px;
+}
+
+.tech-compare-section .subhead {
+  margin-top: 0;
+  font-family: var(--font-sora), "Sora", sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.tech-compare-section .sublead {
+  font-family: var(--font-manrope), "Manrope", sans-serif;
+}
+
+section.s:not(#contact):not(#faq) {
+  scroll-margin-top: 56px;
+}
+
+.tech-compare-hint {
+  display: none;
+  margin-top: 18px;
+  font: 500 12px/1.3 var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+  letter-spacing: 0.04em;
+  color: var(--a);
+}
+
+#technology .tech-compare-wrap {
+  border-top: 0;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(220, 232, 217, 0.18);
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 22px 54px -26px rgba(0, 0, 0, 0.55);
+}
+
+#technology .tech-compare tbody tr {
+  transition: background 0.2s ease;
+}
+
+#technology .tech-compare tbody tr:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+#technology .tech-compare tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 1023px) {
+  .tech-v2-header-grid,
+  .tech-v2-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .tech-v2-header-title,
+  .tech-v2-header-copy,
+  .tech-v2-sim-col,
+  .tech-v2-info-col {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .tech-v2-pillars-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tech-compare-section {
+    margin-top: 64px;
+  }
+}
+
+@media (max-width: 639px) {
+  .tech-v2-tablist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* #product — Elevated Stills, Glass Cards, Hover List Slide & Spec Card */
+.product-img-frame {
+  overflow: hidden;
+  border-radius: 18px;
+  background: #e9ece4;
+  border: 1px solid rgba(11, 33, 27, 0.08);
+  box-shadow: 0 22px 54px -28px rgba(11, 33, 27, 0.28);
+}
+
+.product-img-frame img {
+  border-radius: 0;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.product-img-frame:hover img {
+  transform: scale(1.018);
+}
+
+#product .g.product-highlights,
+#product .g.product-gallery {
+  gap: 24px;
+}
+
+#product .g.product-highlights > div,
+#product .g.product-gallery > div {
+  border-top: 0;
+  padding-top: 0;
+}
+
+#product .g.product-highlights > .fx-card {
+  padding: 24px;
+  border-top: 1px solid rgba(11, 33, 27, 0.09);
+}
+
+#product .chip-list li {
+  transition:
+    padding-left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.28s ease,
+    opacity 0.9s ease,
+    transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#product .chip-list li:hover {
+  padding-left: 12px;
+  color: var(--f);
+}
+
+.product-tagline {
+  margin-top: 26px;
+  font-family: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.2;
+  color: var(--f);
+}
+
+#product .apps-grid {
+  gap: 22px;
+}
+
+#product .apps-grid > div {
+  border-top: 1px solid rgba(11, 33, 27, 0.09);
+  padding: 24px;
+}
+
+#product .spec-card {
+  margin-top: 22px;
+  padding: 10px 28px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(11, 33, 27, 0.1);
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 20px 48px -28px rgba(11, 33, 27, 0.2);
+}
+
+#product .spec-card div:last-child {
+  border-bottom: 0;
+}
+
+/* #research — Sage Surface, Focus Tiles, Official SDG Graphic */
+#research {
+  background: linear-gradient(165deg, var(--s) 0%, #eaf1e6 100%);
+}
+
+#research .research-pillars {
+  gap: 22px;
+}
+
+#research .research-pillars > div {
+  border-top: 1px solid rgba(11, 33, 27, 0.09);
+  padding: 24px;
+}
+
+.research-focus-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.research-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--f);
+}
+
+.research-chip-num {
+  font: 500 12px/1 var(--font-source-code-pro), "Source Code Pro", monospace;
+  color: #4f7b14;
+  flex-shrink: 0;
+}
+
+.sdg-graphic-card {
+  margin: 30px 0 6px;
+  padding: clamp(14px, 2.2vw, 26px);
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(11, 33, 27, 0.08);
+  box-shadow: 0 24px 60px -30px rgba(11, 33, 27, 0.24);
+}
+
+.sdg-graphic-card img {
+  border-radius: 12px;
+  margin: 0 auto;
+}
+
+#research .sdg-grid {
+  gap: 20px;
+}
+
+#research .sdg-card {
+  border-top: 1px solid rgba(11, 33, 27, 0.09);
+  padding: 22px;
+}
+
+/* #journey — Refined Timeline Milestone Cards */
+#journey {
+  background: linear-gradient(170deg, var(--i) 55%, #e9f1ea 100%);
+}
+
+#journey #tl {
+  border-left-color: rgba(11, 33, 27, 0.14);
+  padding-left: 24px;
+  display: grid;
+  gap: 18px;
+}
+
+#journey #tl li.milestone-card {
+  padding: 22px 24px;
+  border-radius: 18px;
+}
+
+.milestone-num {
+  display: inline-block;
+  font: 500 12px/1 var(--font-source-code-pro), "Source Code Pro", monospace;
+  letter-spacing: 0.08em;
+  color: #557d18;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 960px) {
+  .research-focus-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .vision-mission-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #product .spec-card {
+    padding: 8px 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .tech-compare-hint {
+    display: block;
+  }
+
+  .mq {
+    padding: 12px 0;
+  }
+
+  .research-focus-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fx-card {
+    padding: 20px;
+  }
+
+  #journey #tl {
+    padding-left: 16px;
+  }
+
+  #journey #tl li.milestone-card {
+    padding: 18px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   *,
@@ -2441,14 +3938,35 @@ img.rv.in {
   }
 
   .journey-media,
-  #journey-img {
+  #journey-img,
+  .mq-track {
     transform: none !important;
     will-change: auto;
   }
 
   #fx,
   #load,
-  .auth-algae-canvas {
+  .auth-algae-canvas,
+  .tech-bubbles,
+  #prog {
     display: none;
+  }
+
+  #technology .tech-v2-fx {
+    display: none !important;
+  }
+
+  .tech-v2-stage::before {
+    animation: none !important;
+  }
+
+  #technology .tech-v2-split .tech-v2-w > span,
+  #technology .tech-v2-rv {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .fx-card {
+    transform: none !important;
   }
 }
