@@ -186,7 +186,7 @@ describe("OxyGen SEO Metadata & JSON-LD", () => {
     if (faqNode && "mainEntity" in faqNode && faqNode.mainEntity) {
       const answers = faqNode.mainEntity.map((q) => q.acceptedAnswer.text);
       expect(answers.some((text) => text.startsWith("["))).toBe(false);
-      expect(answers.length).toBe(6);
+      expect(answers.length).toBe(15);
     }
   });
 });

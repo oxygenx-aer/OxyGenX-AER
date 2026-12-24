@@ -1,23 +1,24 @@
 import { STORE_CONFIG } from "@/constants/store";
 
-export const SITE_LAST_MODIFIED = "2026-12-23T00:00:00.000Z";
+export const SITE_LAST_MODIFIED = "2026-12-24T00:00:00.000Z";
 
 export const SEO_COPY = {
   brandName: "OxyGenX",
   productName: "OxyGenX AER",
-  title: "OxyGenX AER — Living Microalgae Air Purifier",
+  title: "OxyGenX AER — Bio-Hybrid HEPA & Microalgae Air Purifier",
   titleTemplate: "%s | OxyGenX AER",
   description:
-    "OxyGenX AER pairs a living microalgae photobioreactor with mechanical filtration. Scroll to explore its components, airflow technology, and FAQ.",
-  ogTitle: "OxyGenX AER — The Future of Air Is Alive",
+    "OxyGenX AER is a bio-hybrid indoor air purification system combining mechanical HEPA filtration with a living microalgae photobioreactor to address particulate pollution, assimilate CO₂, and release oxygen.",
+  ogTitle: "OxyGenX AER — Powered by Nature, Engineered by Biotechnology",
   ogDescription:
-    "Where living biology meets intelligent air purification. Explore the interactive component breakdown, airflow path, and frequently asked questions.",
+    "Explore OxyGenX AER's interactive 3D architecture, mechanical + microalgae technology, UN SDG alignment, milestones, and 15 answered FAQs.",
   keywords: [
     "OxyGenX",
     "OxyGenX AER",
+    "bio-hybrid air purifier",
     "microalgae air purifier",
     "photobioreactor air purifier",
-    "HEPA air purifier",
+    "HEPA 13 air purifier",
     "living air purifier",
     "indoor air quality biotechnology",
   ],
@@ -25,31 +26,65 @@ export const SEO_COPY = {
 
 export const AER_FAQS: ReadonlyArray<readonly [string, string]> = [
   [
-    "What is OxyGenX AER?",
-    "An air purifier concept that pairs a microalgae chamber with mechanical filtration.",
+    "1. What is OxyGenX AER?",
+    "OxyGenX AER is a bio-hybrid air purification system that integrates advanced mechanical filtration with microalgae-based biotechnology to address indoor air pollution and support sustainable air management.",
   ],
   [
-    "What is microalgae technology?",
-    "Using microscopic photosynthetic organisms for a practical job, here taking up CO₂ under light.",
+    "2. How does OxyGenX AER work?",
+    "The system combines two complementary processes: mechanical filtration for airborne particulate removal and a microalgae-integrated photobioreactor that utilizes photosynthesis to absorb CO₂ and release oxygen.",
   ],
   [
-    "How does the photobioreactor work?",
-    "A clear vessel holds the culture in liquid where it receives light. Exact conditions are to be confirmed.",
+    "3. What makes OxyGenX AER different from conventional air purifiers?",
+    "Unlike conventional systems that primarily focus on mechanical filtration, OxyGenX AER combines physical air filtration with biological CO₂ absorption through living microalgae.",
   ],
   [
-    "Why HEPA filtration?",
-    "HEPA filters capture fine airborne particles. The grade fitted in AER is still to be confirmed.",
+    "4. What role do microalgae play in the system?",
+    "Microalgae act as biological components of the system. Through photosynthesis, they utilize CO₂, water and light to produce biomass and release oxygen.",
   ],
   [
-    "How does the product work?",
-    "Air passes through filtration and the biological stage, then returns to the room.",
+    "5. Does OxyGenX AER generate oxygen?",
+    "Yes. Its microalgae-based photobioreactor utilizes photosynthesis to release oxygen as a natural by-product of biological activity.",
   ],
-  ["What maintenance does it need?", "[Culture care and filter replacement schedule]"],
   [
-    "Where can it be used?",
-    "It is intended for indoor spaces. Coverage area is to be confirmed.",
+    "6. What types of pollutants does OxyGenX AER target?",
+    "The mechanical filtration unit is designed to address airborne particulate pollutants, while the biological unit focuses on CO₂ absorption through microalgal activity.",
   ],
-  ["How do I enquire?", "Use the contact form above."],
+  [
+    "7. What is a Photobioreactor (PBR)?",
+    "A photobioreactor is a controlled system designed to cultivate photosynthetic microorganisms such as microalgae under suitable light and environmental conditions.",
+  ],
+  [
+    "8. Is OxyGenX AER suitable for indoor environments?",
+    "The system is being developed with potential applications in homes, offices, educational institutions, healthcare environments and other indoor spaces.",
+  ],
+  [
+    "9. Does the system require electricity?",
+    "Yes. Electrical power supports essential components such as the filtration fan and lighting system required for controlled microalgal cultivation.",
+  ],
+  [
+    "10. What maintenance does OxyGenX AER require?",
+    "The system requires appropriate maintenance of its filtration components, photobioreactor and microalgal culture to support consistent operation.",
+  ],
+  [
+    "11. Is OxyGenX AER environmentally sustainable?",
+    "OxyGenX AER explores a nature-inspired approach to air purification by integrating biological CO₂ utilization with mechanical filtration, supporting the development of more sustainable air management technologies.",
+  ],
+  [
+    "12. Is OxyGenX AER commercially available?",
+    "OxyGenX AER is currently progressing through its innovation and prototype development journey. Further development and performance evaluation are important steps towards commercialization.",
+  ],
+  [
+    "13. Where can OxyGenX AER be used?",
+    "Potential application areas include residential spaces, offices, schools, colleges, healthcare facilities, research laboratories and commercial indoor environments.",
+  ],
+  [
+    "14. Is the technology scientifically supported?",
+    "The underlying principles of microalgal photosynthesis, biological CO₂ utilization and mechanical air filtration are supported by scientific research. OxyGenX AER's integrated system performance is subject to prototype testing and validation.",
+  ],
+  [
+    "15. How can I collaborate with OxyGenX AER?",
+    "We welcome opportunities for research collaboration, technical partnerships, institutional support and innovation initiatives. Connect with our team at oxygenxaer@gmail.com or through Instagram @oxygenxaer.aer.",
+  ],
 ];
 
 /**
@@ -70,10 +105,7 @@ export function getSiteUrl(rawUrl: string | undefined = process.env.NEXT_PUBLIC_
 
 function isSubstantiveFaq(question: string, answer: string): boolean {
   const trimmed = answer.trim();
-  if (!trimmed || (trimmed.startsWith("[") && trimmed.endsWith("]"))) {
-    return false;
-  }
-  if (question === "How do I enquire?") {
+  if (!trimmed || !question.trim() || (trimmed.startsWith("[") && trimmed.endsWith("]"))) {
     return false;
   }
   return true;
@@ -101,9 +133,12 @@ export function buildOxygenJsonLd(siteUrl: string = getSiteUrl()) {
         name: SEO_COPY.brandName,
         url: siteUrl,
         email: STORE_CONFIG.supportEmail,
+        sameAs: [STORE_CONFIG.instagramUrl],
         logo: {
           "@type": "ImageObject",
-          url: `${siteUrl}/images/oxygenx/oxygenx-logo.jpg`,
+          url: `${siteUrl}/images/oxygenx/oxygenx-aer-logo-light.png`,
+          width: 1360,
+          height: 506,
         },
         contactPoint: STORE_CONFIG.founderContacts.map((person) => ({
           "@type": "ContactPoint",

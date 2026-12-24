@@ -1,19 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, Sora } from "next/font/google";
+import { Cormorant, Merriweather_Sans, Source_Code_Pro } from "next/font/google";
 import { SEO_COPY, getSiteUrl } from "@/lib/seo";
 import "@/styles/globals.css";
 
-const sora = Sora({
-  variable: "--font-sora",
+const cormorant = Cormorant({
+  variable: "--font-cormorant",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const manrope = Manrope({
-  variable: "--font-manrope",
+const merriweatherSans = Merriweather_Sans({
+  variable: "--font-merriweather-sans",
   subsets: ["latin"],
-  weight: ["400", "600"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const sourceCodePro = Source_Code_Pro({
+  variable: "--font-source-code-pro",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -69,7 +76,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sora.variable} ${manrope.variable}`}>
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${merriweatherSans.variable} ${sourceCodePro.variable}`}
+    >
       <body>{children}</body>
     </html>
   );

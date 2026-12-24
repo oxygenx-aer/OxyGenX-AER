@@ -7,6 +7,8 @@ export const STORE_CONFIG = {
   subTagline: "Clean air today. Healthy tomorrow. Greener future.",
   currency: "INR" as const,
   supportEmail: "oxygenxaer@gmail.com",
+  instagramHandle: "@oxygenxaer.aer",
+  instagramUrl: "https://instagram.com/oxygenxaer.aer",
   founderContacts: [
     { name: "Paramrajsinh Dodiya", phone: "+91 98259 01278", email: "paramrajsinhx@gmail.com" },
     { name: "Jaydhvajsinh Chauhan", phone: "+91 90101 71008", email: "oxygenxaer@gmail.com" },

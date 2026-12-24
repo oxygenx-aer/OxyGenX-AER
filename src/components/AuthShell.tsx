@@ -18,12 +18,15 @@ export function AuthShell({ kicker, title, subtitle, children }: AuthShellProps)
           <AlgaeBackdropCanvas />
 
           <div className="auth-brand-pane-top">
-            <Link href="/" className="auth-brand" aria-label="OxyGenX Home">
-              <span className="auth-brand-mark" aria-hidden="true">
-                <span className="auth-brand-ring" />
-              </span>
-              <b>OxyGenX</b>
-              <span className="auth-brand-aer">AER</span>
+            <Link href="/" className="auth-brand" aria-label="OxyGenX AER Home">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/oxygenx/oxygenx-aer-logo-dark.png"
+                alt="OxyGenX AER"
+                width={1360}
+                height={506}
+                className="auth-brand-logo"
+              />
             </Link>
           </div>
 
