@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { ChevronDown, User } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type SyntheticEvent,
+} from "react";
 import {
   ENQUIRY_OPTIONS,
   EnquirySelect,
@@ -324,9 +330,31 @@ export function OxygenAerSite() {
   const [submitting, setSubmitting] = useState(false);
   const [enquiryType, setEnquiryType] = useState<EnquiryOption>(ENQUIRY_OPTIONS[0]);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
+  const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(null);
 
   const initialFaqs = AER_FAQS.slice(0, 8);
   const extraFaqs = AER_FAQS.slice(8);
+
+  const handleFaqSummaryClick = (
+    event: ReactMouseEvent<HTMLElement>,
+    faqIndex: number
+  ) => {
+    event.preventDefault();
+    setActiveFaqIndex((prev) => (prev === faqIndex ? null : faqIndex));
+  };
+
+  const handleFaqToggle = (
+    event: SyntheticEvent<HTMLDetailsElement>,
+    faqIndex: number
+  ) => {
+    const isNowOpen = event.currentTarget.open;
+    setActiveFaqIndex((prev) => {
+      if (isNowOpen) {
+        return prev === faqIndex ? prev : faqIndex;
+      }
+      return prev === faqIndex ? null : prev;
+    });
+  };
 
   const [authSession, setAuthSession] = useState<{
     authenticated: boolean;
@@ -1563,12 +1591,26 @@ export function OxygenAerSite() {
 
           <div className="faq-main">
             <div id="q">
-              {initialFaqs.map(([q, a]) => (
-                <details key={q}>
-                  <summary>{q}</summary>
-                  <p>{a}</p>
-                </details>
-              ))}
+              {initialFaqs.map(([q, a], idx) => {
+                const isOpen = activeFaqIndex === idx;
+                const answerId = `faq-answer-${idx}`;
+                return (
+                  <details
+                    key={q}
+                    open={isOpen}
+                    onToggle={(event) => handleFaqToggle(event, idx)}
+                  >
+                    <summary
+                      aria-expanded={isOpen}
+                      aria-controls={answerId}
+                      onClick={(event) => handleFaqSummaryClick(event, idx)}
+                    >
+                      {q}
+                    </summary>
+                    <p id={answerId}>{a}</p>
+                  </details>
+                );
+              })}
 
               {extraFaqs.length > 0 ? (
                 <div
@@ -1578,16 +1620,29 @@ export function OxygenAerSite() {
                   inert={!showAllFaqs}
                 >
                   <div className="faq-more-inner">
-                    {extraFaqs.map(([q, a], idx) => (
-                      <details
-                        key={q}
-                        className="faq-extra-item"
-                        style={{ transitionDelay: showAllFaqs ? `${idx * 45}ms` : "0ms" }}
-                      >
-                        <summary>{q}</summary>
-                        <p>{a}</p>
-                      </details>
-                    ))}
+                    {extraFaqs.map(([q, a], idx) => {
+                      const faqIndex = initialFaqs.length + idx;
+                      const isOpen = activeFaqIndex === faqIndex;
+                      const answerId = `faq-answer-${faqIndex}`;
+                      return (
+                        <details
+                          key={q}
+                          open={isOpen}
+                          onToggle={(event) => handleFaqToggle(event, faqIndex)}
+                          className="faq-extra-item"
+                          style={{ transitionDelay: showAllFaqs ? `${idx * 45}ms` : "0ms" }}
+                        >
+                          <summary
+                            aria-expanded={isOpen}
+                            aria-controls={answerId}
+                            onClick={(event) => handleFaqSummaryClick(event, faqIndex)}
+                          >
+                            {q}
+                          </summary>
+                          <p id={answerId}>{a}</p>
+                        </details>
+                      );
+                    })}
                   </div>
                 </div>
               ) : null}
@@ -1600,7 +1655,17 @@ export function OxygenAerSite() {
                   className="btn faq-toggle-btn"
                   aria-expanded={showAllFaqs}
                   aria-controls="faq-more-list"
-                  onClick={() => setShowAllFaqs((prev) => !prev)}
+                  onClick={() => {
+                    const nextShowAll = !showAllFaqs;
+                    setShowAllFaqs(nextShowAll);
+                    if (
+                      !nextShowAll &&
+                      activeFaqIndex !== null &&
+                      activeFaqIndex >= initialFaqs.length
+                    ) {
+                      setActiveFaqIndex(null);
+                    }
+                  }}
                 >
                   <span>
                     {showAllFaqs ? "Show less" : `More questions (${extraFaqs.length})`}
