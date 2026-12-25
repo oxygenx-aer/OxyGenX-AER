@@ -1,9 +1,11 @@
 # OxyGenX AER
 
+**Official Platform & E-Commerce Repository** · [`oxygenx-aer/OxyGenX-AER`](https://github.com/oxygenx-aer/OxyGenX-AER)
+
 > **Powered by Nature, Engineered by Biotechnology.**
 > *Clean air today. Healthy tomorrow. Greener future.*
 
-Full-stack flagship experience and commerce platform for **OxyGenX AER** — a hybrid microalgae photobioreactor and HEPA 13 indoor air purification system built with **Next.js 16**, **TypeScript**, **Tailwind CSS v4**, **GSAP + Lenis**, **Supabase**, and **Razorpay**.
+Official flagship storytelling experience and full-stack e-commerce platform for **OxyGenX AER** — a bio-hybrid indoor air purification system uniting mechanical HEPA 13 filtration with living microalgae photobioreactor technology. Built with **Next.js 16**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **GSAP + Lenis**, **Supabase**, and **Razorpay**.
 
 ---
 
@@ -11,10 +13,12 @@ Full-stack flagship experience and commerce platform for **OxyGenX AER** — a h
 
 - **Scroll-Driven Flagship Experience (`src/components/OxygenAerSite.tsx`)**
   - 240-frame progressive canvas sequence (`public/aer/frames/f_000.webp` – `f_239.webp`) synchronized with **GSAP** and **Lenis** smooth scroll, component pointer callouts, and `prefers-reduced-motion` support.
-  - Airflow architecture section with SVG path motion and drifting microalgae particle canvas (`#fx`), technical specification table, prototype gallery, interactive shopping cart drawer (`src/components/CartDrawer.tsx`), and contact/enquiry submission (`/api/support` with clipboard fallback).
-- **Split-Screen Auth & Customer Account (`src/app/auth/**`, `src/app/account/page.tsx`)**
-  - Full-bleed 50/50 split authentication portal (`/auth`, `/auth/login`, `/auth/register`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/callback`) powered by Supabase Auth SSR cookies (`@supabase/ssr`), password visibility toggles, Zod server-action validation (`src/lib/validations/auth.ts`), and magnetic `.btn` hover interactions (`src/components/AuthPageFrame.tsx`).
-  - Customer account dashboard (`/account`) for managing profile details, saved shipping addresses, and order history.
+  - Dedicated atmospheric hero visual (`src/components/BioHeroVisual.tsx`), interactive air-purification technology showcase (`src/components/TechnologySection.tsx`), airflow architecture diagram with drifting microalgae particle canvas, UN SDG alignment, technical specification table, prototype journey section, FAQ drawer, interactive shopping cart drawer (`src/components/CartDrawer.tsx`), and structured WhatsApp enquiry forwarding (`src/lib/whatsapp.ts`, `src/components/EnquirySelect.tsx`, `src/components/HoverFieldHint.tsx`) alongside `/api/support` persistence.
+- **Typography & Editorial Design System**
+  - Pairs **Cormorant** display headings with **Merriweather Sans** body copy and **Source Code Pro** technical readouts over the OxyGenX dark forest & luminous biological palette (`#050a07`, `#a7d94b`), featuring dual dark/light official OxyGenX AER logos.
+- **Google OAuth, Split-Screen Auth & Customer Account (`src/app/auth/**`, `src/app/account/page.tsx`)**
+  - Full-bleed 50/50 split authentication portal powered by Supabase Auth SSR cookies (`@supabase/ssr`), supporting **Google OAuth** and email/password authentication (`src/features/auth/actions.ts`, `src/app/auth/callback/route.ts`, `src/components/AuthForms.tsx`), Zod server validation (`src/lib/validations/auth.ts`), and custom button/field hover motion (`src/components/AuthPageFrame.tsx`).
+  - Protected customer account dashboard (`/account`) for managing profile details, saved shipping addresses, and order history.
 - **Headless Commerce API & Database (`src/app/api/**`, `src/features/**`, `supabase/**`)**
   - Endpoints: `/api/health`, `/api/products`, `/api/cart`, `/api/orders`, `/api/orders/[id]`, `/api/auth/session`, `/api/razorpay/order`, `/api/razorpay/verify`, `/api/razorpay/webhook`, `/api/reviews`, and `/api/support`.
   - PostgreSQL migrations (`supabase/migrations/`) with Row Level Security (RLS), atomic inventory locking (`finalize_paid_order`, `restock_cancelled_order`), and HMAC-SHA256 Razorpay payment/webhook verification. See [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) for the entity diagram and RLS model.
@@ -59,7 +63,7 @@ OxyGenX-AER/
 ### 1. Clone & Install
 
 ```powershell
-git clone https://github.com/Garv00889/OxyGenX-AER.git
+git clone https://github.com/oxygenx-aer/OxyGenX-AER.git
 cd OxyGenX-AER
 npm install
 ```
@@ -101,9 +105,14 @@ Open `http://localhost:3000` in your browser (auth portal: `http://localhost:300
 
 ---
 
+## Deployment & Collaboration
+
+- **Official Repository**: [`https://github.com/oxygenx-aer/OxyGenX-AER`](https://github.com/oxygenx-aer/OxyGenX-AER)
+- **Production Hosting**: Deploy directly from `main` via **Vercel** with Supabase URL, publishable key, secret key, and Razorpay environment variables configured in Project Settings (also update Supabase **Site URL** and **Redirect URLs** for the live domain).
+
 ## Team & Contributors
 
-Built collaboratively by:
+Maintained under **[@oxygenx-aer](https://github.com/oxygenx-aer)** by:
 
 - **Garv Patel** — [@Garv00889](https://github.com/Garv00889)
 - **Dax Patel** — [@DaxPatel-07](https://github.com/DaxPatel-07)

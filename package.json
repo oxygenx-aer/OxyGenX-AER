@@ -1,7 +1,13 @@
 {
-  "name": "oxygen-platform",
+  "name": "oxygenx-aer",
   "version": "0.1.0",
   "private": true,
+  "description": "Official web platform and commerce experience for OxyGenX AER — a bio-hybrid HEPA 13 + living microalgae photobioreactor indoor air purification system.",
+  "homepage": "https://github.com/oxygenx-aer/OxyGenX-AER",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oxygenx-aer/OxyGenX-AER.git"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
