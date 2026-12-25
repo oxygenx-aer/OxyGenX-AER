@@ -230,6 +230,302 @@ body::before {
   border: 1.5px solid var(--i);
 }
 
+.nav-menu-btn {
+  display: none;
+  touch-action: manipulation;
+}
+
+.nav-menu-btn:hover,
+.nav-menu-btn.is-open {
+  background: var(--f);
+  border-color: var(--f);
+  color: var(--i);
+}
+
+.nav-menu-bars {
+  width: 15px;
+  height: 11px;
+  position: relative;
+  display: block;
+}
+
+.nav-menu-bars span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.6px;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: center;
+  transition:
+    transform 0.42s cubic-bezier(0.14, 0.92, 0.24, 1),
+    opacity 0.25s ease;
+}
+
+.nav-menu-bars span:nth-child(1) {
+  top: 0;
+}
+
+.nav-menu-bars span:nth-child(2) {
+  top: 4.7px;
+}
+
+.nav-menu-bars span:nth-child(3) {
+  bottom: 0;
+}
+
+.nav-menu-btn.is-open .nav-menu-bars span:nth-child(1) {
+  transform: translateY(4.7px) rotate(45deg);
+}
+
+.nav-menu-btn.is-open .nav-menu-bars span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.nav-menu-btn.is-open .nav-menu-bars span:nth-child(3) {
+  transform: translateY(-4.7px) rotate(-45deg);
+}
+
+/* Mobile Half-Screen Sliding Nav Drawer + FAQ Selection Effect */
+.mobile-nav-backdrop,
+.mobile-nav-drawer {
+  display: none;
+}
+
+.mobile-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  background: rgba(11, 33, 27, 0.36);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  touch-action: none;
+  transition:
+    opacity 0.5s cubic-bezier(0.14, 0.92, 0.24, 1),
+    visibility 0.5s step-end;
+}
+
+.mobile-nav-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.5s cubic-bezier(0.14, 0.92, 0.24, 1),
+    visibility 0s;
+}
+
+.mobile-nav-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 26;
+  width: clamp(195px, 50vw, 340px);
+  max-width: 82vw;
+  background: var(--i);
+  color: var(--c);
+  border-left: 1px solid rgba(11, 33, 27, 0.14);
+  box-shadow: -20px 0 54px rgba(11, 33, 27, 0.24);
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 0 calc(env(safe-area-inset-bottom, 0px) + 18px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translate3d(104%, 0, 0);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 0.62s cubic-bezier(0.14, 0.92, 0.24, 1),
+    visibility 0.62s step-end;
+}
+
+.mobile-nav-drawer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 2.5px;
+  background: linear-gradient(180deg, var(--a), rgba(167, 217, 75, 0.2));
+  pointer-events: none;
+}
+
+.mobile-nav-drawer.is-open {
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    transform 0.62s cubic-bezier(0.14, 0.92, 0.24, 1),
+    visibility 0s;
+}
+
+.mobile-nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 16px 14px;
+}
+
+.mobile-nav-kicker {
+  font: 600 10.5px/1 var(--font-source-code-pro), "Source Code Pro", monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--m);
+}
+
+.mobile-nav-close {
+  width: 32px;
+  height: 32px;
+}
+
+.mobile-nav-close:hover {
+  background: var(--f);
+  border-color: var(--f);
+  color: var(--i);
+}
+
+.mobile-nav-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-nav-link {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(11, 33, 27, 0.14);
+  text-decoration: none;
+  color: var(--c);
+  opacity: 0;
+  transform: translate3d(16px, 0, 0);
+  transition:
+    color 0.35s cubic-bezier(0.12, 0.9, 0.24, 1),
+    opacity 0.45s cubic-bezier(0.14, 0.92, 0.24, 1),
+    transform 0.56s cubic-bezier(0.14, 0.92, 0.24, 1);
+  transition-delay: 0ms, 0ms, 0ms;
+}
+
+.mobile-nav-link:first-child {
+  border-top: 1px solid rgba(11, 33, 27, 0.14);
+}
+
+.mobile-nav-drawer.is-open .mobile-nav-link {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 0ms, calc(75ms + var(--nav-i, 0) * 32ms), calc(75ms + var(--nav-i, 0) * 32ms);
+}
+
+/* Exact FAQ section bottom-to-top #a7d94b fill effect for active/hovered selection */
+.mobile-nav-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #a7d94b;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.6s cubic-bezier(0.12, 0.9, 0.24, 1);
+  pointer-events: none;
+}
+
+.mobile-nav-link:hover::before,
+.mobile-nav-link:focus-visible::before,
+.mobile-nav-link:active::before,
+.mobile-nav-link.is-active::before {
+  transform: scaleY(1);
+}
+
+.mobile-nav-link:hover,
+.mobile-nav-link:focus-visible,
+.mobile-nav-link:active,
+.mobile-nav-link.is-active {
+  color: var(--f);
+  outline: none;
+}
+
+.mobile-nav-idx {
+  font: 500 10.5px/1 var(--font-source-code-pro), "Source Code Pro", monospace;
+  letter-spacing: 0.08em;
+  color: var(--m);
+  flex-shrink: 0;
+  transition: color 0.35s cubic-bezier(0.12, 0.9, 0.24, 1);
+}
+
+.mobile-nav-link:hover .mobile-nav-idx,
+.mobile-nav-link:focus-visible .mobile-nav-idx,
+.mobile-nav-link.is-active .mobile-nav-idx {
+  color: var(--f);
+}
+
+.mobile-nav-label {
+  font-family: var(--font-cormorant), Cormorant, Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(19px, 4.6vw, 24px);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.mobile-nav-foot {
+  margin-top: auto;
+  padding: 16px 16px 0;
+}
+
+.mobile-nav-account {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(11, 33, 27, 0.24);
+  text-decoration: none;
+  font: 500 13px/1.2 var(--font-merriweather-sans), "Merriweather Sans", sans-serif;
+  color: var(--f);
+  transition:
+    color 0.35s cubic-bezier(0.12, 0.9, 0.24, 1),
+    border-color 0.25s ease;
+}
+
+.mobile-nav-account::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #a7d94b;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.6s cubic-bezier(0.12, 0.9, 0.24, 1);
+  pointer-events: none;
+}
+
+.mobile-nav-account:hover::before,
+.mobile-nav-account:focus-visible::before {
+  transform: scaleY(1);
+}
+
+.mobile-nav-account:hover,
+.mobile-nav-account:focus-visible {
+  border-color: var(--a);
+  color: var(--f);
+  outline: none;
+}
+
+.mobile-nav-account span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 #home {
   height: 650vh;
   position: relative;
@@ -2360,25 +2656,26 @@ img.rv.in {
 
   .aer-nav {
     display: flex;
-    justify-content: flex-start;
+    justify-content: space-between;
     gap: 16px;
     padding: 0 16px;
   }
 
   .aer-nav-links {
-    justify-self: auto;
-    flex: 1;
-    min-width: 0;
-    overflow-x: auto;
-    gap: 16px;
-    padding: 6px 14px 6px 10px;
-    scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px, #000 88%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 10px, #000 88%, transparent);
+    display: none;
   }
 
-  .aer-nav-links::-webkit-scrollbar {
-    display: none;
+  .nav-menu-btn {
+    display: inline-flex;
+  }
+
+  .mobile-nav-backdrop {
+    display: block;
+  }
+
+  .mobile-nav-drawer {
+    display: flex;
+    flex-direction: column;
   }
 
   .auth-split-shell {
@@ -2455,13 +2752,21 @@ img.rv.in {
     font-size: 13px;
   }
 
-  .aer-nav-links {
-    gap: 14px;
+  .nav-icon-btn {
+    width: 34px;
+    height: 34px;
   }
 
-  .nav-icon-btn {
-    width: 32px;
-    height: 32px;
+  .mobile-nav-link {
+    padding: 11px 14px;
+  }
+
+  .mobile-nav-head {
+    padding: 0 14px 12px;
+  }
+
+  .mobile-nav-foot {
+    padding: 14px 14px 0;
   }
 
   #stage canvas {
@@ -4042,5 +4347,10 @@ section.s:not(#contact):not(#faq) {
 
   .fx-card {
     transform: none !important;
+  }
+
+  .mobile-nav-link {
+    opacity: 1;
+    transform: none;
   }
 }

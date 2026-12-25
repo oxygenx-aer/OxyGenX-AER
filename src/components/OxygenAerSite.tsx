@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, MessageCircle, User } from "lucide-react";
+import { ChevronDown, MessageCircle, User, X } from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -346,6 +346,91 @@ export function OxygenAerSite() {
   const [enquiryType, setEnquiryType] = useState<EnquiryOption>(ENQUIRY_OPTIONS[0]);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
   const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("home");
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileDrawerCloseRef = useRef<HTMLButtonElement>(null);
+  const closeMobileNavTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeMobileNavTimerRef.current !== null) {
+        window.clearTimeout(closeMobileNavTimerRef.current);
+        closeMobileNavTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        mobileMenuButtonRef.current?.focus();
+      }
+    };
+
+    const mql = window.matchMedia("(min-width: 961px)");
+    const onViewportChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    mql.addEventListener("change", onViewportChange);
+
+    const focusTimer = window.setTimeout(() => {
+      mobileDrawerCloseRef.current?.focus();
+    }, 80);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      mql.removeEventListener("change", onViewportChange);
+      window.clearTimeout(focusTimer);
+    };
+  }, [mobileMenuOpen]);
+
+  const closeMobileMenu = (restoreFocus = false) => {
+    if (closeMobileNavTimerRef.current !== null) {
+      window.clearTimeout(closeMobileNavTimerRef.current);
+      closeMobileNavTimerRef.current = null;
+    }
+    setMobileMenuOpen(false);
+    if (restoreFocus) {
+      mobileMenuButtonRef.current?.focus();
+    }
+  };
+
+  const handleMobileNavSelect = (
+    event: ReactMouseEvent<HTMLAnchorElement>,
+    sectionId: string
+  ) => {
+    event.preventDefault();
+    setActiveSection(sectionId);
+
+    if (closeMobileNavTimerRef.current !== null) {
+      window.clearTimeout(closeMobileNavTimerRef.current);
+      closeMobileNavTimerRef.current = null;
+    }
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const delayMs = prefersReduced ? 0 : 170;
+
+    closeMobileNavTimerRef.current = window.setTimeout(() => {
+      closeMobileNavTimerRef.current = null;
+      setMobileMenuOpen(false);
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({
+          behavior: prefersReduced ? "auto" : "smooth",
+          block: "start",
+        });
+      }
+      window.history.replaceState(null, "", `#${sectionId}`);
+    }, delayMs);
+  };
 
   const initialFaqs = AER_FAQS.slice(0, 8);
   const extraFaqs = AER_FAQS.slice(8);
@@ -765,6 +850,9 @@ export function OxygenAerSite() {
           }
         }
         if (activeId !== prevActiveId || sizeChanged) {
+          if (activeId !== prevActiveId && closeMobileNavTimerRef.current === null) {
+            setActiveSection(activeId);
+          }
           prevActiveId = activeId;
           let activeAnchor: HTMLAnchorElement | null = null;
           navLinks.forEach((a) => {
@@ -1020,8 +1108,87 @@ export function OxygenAerSite() {
             <User size={18} strokeWidth={1.85} />
             {authSession.authenticated ? <span className="nav-auth-dot" aria-hidden="true" /> : null}
           </Link>
+          <button
+            ref={mobileMenuButtonRef}
+            type="button"
+            className={`nav-icon-btn nav-menu-btn${mobileMenuOpen ? " is-open" : ""}`}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+          >
+            <span className="nav-menu-bars" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+          </button>
         </div>
       </nav>
+
+      <div
+        className={`mobile-nav-backdrop${mobileMenuOpen ? " is-open" : ""}`}
+        aria-hidden="true"
+        onClick={() => closeMobileMenu(false)}
+      />
+
+      <aside
+        id="mobile-nav-drawer"
+        className={`mobile-nav-drawer${mobileMenuOpen ? " is-open" : ""}`}
+        aria-label="Mobile section navigation"
+        aria-hidden={!mobileMenuOpen}
+        inert={!mobileMenuOpen}
+      >
+        <div className="mobile-nav-head">
+          <span className="mobile-nav-kicker">Navigate</span>
+          <button
+            ref={mobileDrawerCloseRef}
+            type="button"
+            className="nav-icon-btn mobile-nav-close"
+            aria-label="Close navigation menu"
+            tabIndex={mobileMenuOpen ? 0 : -1}
+            onClick={() => closeMobileMenu(true)}
+          >
+            <X size={16} strokeWidth={1.9} aria-hidden="true" />
+          </button>
+        </div>
+
+        <nav className="mobile-nav-list" aria-label="Sections">
+          {NAV_ITEMS.map((item, idx) => {
+            const isSelected = activeSection === item.id;
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={`mobile-nav-link${isSelected ? " is-active" : ""}`}
+                style={
+                  {
+                    "--nav-i": idx,
+                  } as React.CSSProperties
+                }
+                aria-current={isSelected ? "location" : undefined}
+                tabIndex={mobileMenuOpen ? 0 : -1}
+                onClick={(event) => handleMobileNavSelect(event, item.id)}
+              >
+                <span className="mobile-nav-idx">{String(idx + 1).padStart(2, "0")}</span>
+                <span className="mobile-nav-label">{item.label}</span>
+              </a>
+            );
+          })}
+        </nav>
+
+        <div className="mobile-nav-foot">
+          <Link
+            href={authSession.authenticated ? "/account" : "/auth/login?next=/"}
+            className="mobile-nav-account"
+            tabIndex={mobileMenuOpen ? 0 : -1}
+            onClick={() => closeMobileMenu(false)}
+          >
+            <User size={15} strokeWidth={1.85} aria-hidden="true" />
+            <span>{authSession.authenticated ? authSession.fullName || "Account" : "Sign in"}</span>
+          </Link>
+        </div>
+      </aside>
 
       <main>
         <section id="home" ref={homeRef}>
