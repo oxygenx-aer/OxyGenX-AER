@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { mergeGuestCartIntoUserCart } from "@/features/cart/service";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { sanitizeRelativeRedirect } from "@/lib/utils/security";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const oauthError = searchParams.get("error");
-  const next = searchParams.get("next") ?? "/account";
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/account";
+  const safeNext = sanitizeRelativeRedirect(searchParams.get("next"), "/account");
 
   if (oauthError) {
     return NextResponse.redirect(`${origin}/auth/login?error=oauth_denied`);

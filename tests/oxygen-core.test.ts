@@ -16,6 +16,13 @@ import {
   buildWhatsAppEnquiryMessage,
   buildWhatsAppEnquiryUrl,
 } from "@/lib/whatsapp";
+import {
+  consumeRateLimit,
+  detectImageMimeFromMagicBytes,
+  isSafeAssetUrl,
+  resolveSafeSiteOrigin,
+  sanitizeRelativeRedirect,
+} from "@/lib/utils/security";
 
 describe("OxyGen Server Pricing & Cart", () => {
   it("computes subtotal, free shipping, 18% GST, and total accurately", () => {
@@ -232,5 +239,66 @@ describe("OxyGen WhatsApp Enquiry Formatting", () => {
     expect(parsed.searchParams.get("text")).toContain("Name : Aarav");
     expect(parsed.searchParams.get("text")).toContain("Organisation : OxyGen Lab");
     expect(parsed.searchParams.get("text")).toContain("Enquiry type : Partnership");
+  });
+});
+
+describe("OxyGen Security & Input Hardening", () => {
+  it("sanitizes relative redirect paths and blocks open-redirect bypasses", () => {
+    expect(sanitizeRelativeRedirect("/account")).toBe("/account");
+    expect(sanitizeRelativeRedirect("/auth/login?next=/checkout")).toBe("/auth/login?next=/checkout");
+    expect(sanitizeRelativeRedirect("//evil.com")).toBe("/account");
+    expect(sanitizeRelativeRedirect("/\\evil.com")).toBe("/account");
+    expect(sanitizeRelativeRedirect("https://evil.com")).toBe("/account");
+    expect(sanitizeRelativeRedirect("/account\r\nX-Injected: 1")).toBe("/account");
+  });
+
+  it("validates forwarded host headers cleanly in resolveSafeSiteOrigin", () => {
+    expect(resolveSafeSiteOrigin("oxygenxaer.com", "https")).toBe("https://oxygenxaer.com");
+    expect(resolveSafeSiteOrigin("localhost:3000", "http")).toBe("http://localhost:3000");
+    expect(resolveSafeSiteOrigin("bad host/path", "https")).toBe("http://localhost:3000");
+  });
+
+  it("detects valid image magic bytes and rejects spoofed binaries", () => {
+    const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    const jpgBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, 1]);
+    const webpBytes = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]);
+    const htmlPayload = new TextEncoder().encode("<html><script>alert(1)</script></html>");
+
+    expect(detectImageMimeFromMagicBytes(pngBytes)).toBe("image/png");
+    expect(detectImageMimeFromMagicBytes(jpgBytes)).toBe("image/jpeg");
+    expect(detectImageMimeFromMagicBytes(webpBytes)).toBe("image/webp");
+    expect(detectImageMimeFromMagicBytes(htmlPayload)).toBeNull();
+  });
+
+  it("validates safe asset URLs and blocks javascript:/data: protocols", () => {
+    expect(isSafeAssetUrl("/images/oxygenx/hero.jpg")).toBe(true);
+    expect(isSafeAssetUrl("https://cdn.example.com/model.glb")).toBe(true);
+    expect(isSafeAssetUrl("javascript:alert(1)")).toBe(false);
+    expect(isSafeAssetUrl("data:text/html,<script>")).toBe(false);
+    expect(isSafeAssetUrl("//evil.com/asset.png")).toBe(false);
+    expect(
+      adminProductSchema.safeParse({
+        name: "OxyGen Core-1",
+        slug: "oxygen-core-1",
+        short_description: "Modular architectural purifier system.",
+        description: "Multi-stage architectural purifier designed for calm living.",
+        price: 24999,
+        compare_at_price: null,
+        sku: "OXY-C1",
+        stock_quantity: 10,
+        is_active: true,
+        featured_image: "javascript:alert(1)",
+        model_version: "v1",
+      }).success
+    ).toBe(false);
+  });
+
+  it("enforces sliding fixed-window rate limits per key", () => {
+    const key = `test-rate-${Date.now()}`;
+    expect(consumeRateLimit(key, 2, 60_000).allowed).toBe(true);
+    expect(consumeRateLimit(key, 2, 60_000).allowed).toBe(true);
+    const blocked = consumeRateLimit(key, 2, 60_000);
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.retryAfterSeconds).toBeGreaterThanOrEqual(1);
   });
 });

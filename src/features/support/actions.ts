@@ -1,6 +1,8 @@
 "use server";
 
+import { headers } from "next/headers";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { consumeRateLimit } from "@/lib/utils/security";
 import { supportMessageSchema } from "@/lib/validations/reviews";
 
 export interface SupportActionResult {
@@ -12,6 +14,16 @@ export async function submitSupportMessageAction(
   _prev: SupportActionResult,
   formData: FormData
 ): Promise<SupportActionResult> {
+  const hdrs = await headers();
+  const clientIp = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const rate = consumeRateLimit(`support:action:${clientIp}`, 5, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    return {
+      ok: false,
+      message: "Too many inquiries sent recently. Please wait a few minutes and try again.",
+    };
+  }
+
   const parsed = supportMessageSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),

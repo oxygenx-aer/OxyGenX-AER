@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isSafeAssetUrl } from "@/lib/utils/security";
 
 export const adminProductSchema = z.object({
   id: z.string().uuid().optional(),
@@ -19,8 +20,18 @@ export const adminProductSchema = z.object({
   sku: z.string().trim().min(3).max(64),
   stock_quantity: z.coerce.number().int().min(0).max(100000),
   is_active: z.boolean(),
-  featured_image: z.string().trim().nullable().optional(),
-  model_3d_url: z.string().trim().nullable().optional(),
+  featured_image: z
+    .string()
+    .trim()
+    .nullable()
+    .optional()
+    .refine((v) => isSafeAssetUrl(v), "Featured image must be a valid HTTP(S) or relative path."),
+  model_3d_url: z
+    .string()
+    .trim()
+    .nullable()
+    .optional()
+    .refine((v) => isSafeAssetUrl(v), "3D model URL must be a valid HTTP(S) or relative path."),
   model_version: z.string().trim().min(1).max(32).default("v1"),
 });
 

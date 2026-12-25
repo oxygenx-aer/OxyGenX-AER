@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { z } from "zod";
 import { requireAdminUser } from "@/features/auth/service";
 import { isValidOrderTransition } from "@/features/orders/transitions";
 import { createServiceRoleClient } from "@/lib/supabase/server";
+import { isSafeAssetUrl } from "@/lib/utils/security";
 import {
   adminInventoryAdjustSchema,
   adminOrderStatusSchema,
@@ -270,6 +272,13 @@ export async function registerAdminProductImageAction(
 ): Promise<AdminActionResult> {
   try {
     await requireAdminUser();
+    if (!z.string().uuid().safeParse(productId).success) {
+      return { ok: false, message: "Invalid product ID." };
+    }
+    if (!imageUrl.trim() || !isSafeAssetUrl(imageUrl)) {
+      return { ok: false, message: "Invalid image URL." };
+    }
+
     const adminDb = createServiceRoleClient();
     if (!adminDb) return { ok: false, message: "Service role client unavailable." };
 
@@ -310,6 +319,13 @@ export async function updateSupportMessageStatusAction(
 ): Promise<AdminActionResult> {
   try {
     await requireAdminUser();
+    if (!z.string().uuid().safeParse(messageId).success) {
+      return { ok: false, message: "Invalid support message ID." };
+    }
+    if (!["open", "in_progress", "resolved", "closed"].includes(status)) {
+      return { ok: false, message: "Invalid support status." };
+    }
+
     const adminDb = createServiceRoleClient();
     if (!adminDb) return { ok: false, message: "Service role client unavailable." };
 

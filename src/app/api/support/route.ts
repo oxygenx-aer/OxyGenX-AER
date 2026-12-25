@@ -1,9 +1,19 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { consumeRateLimit } from "@/lib/utils/security";
 import { supportMessageSchema } from "@/lib/validations/reviews";
 
 export async function POST(request: Request) {
   try {
+    const forwardedFor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+    const rate = consumeRateLimit(`support:ip:${forwardedFor}`, 5, 10 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many inquiries sent recently. Please try again in a few minutes." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+      );
+    }
+
     const body = await request.json();
     const parsed = supportMessageSchema.safeParse(body);
     if (!parsed.success) {

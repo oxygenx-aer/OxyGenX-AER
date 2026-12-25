@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { getApprovedReviewsPage } from "@/features/reviews/queries";
 import type { ReviewSortOption } from "@/types/domain";
+
+const productIdSchema = z.string().uuid();
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const productId = searchParams.get("productId");
-  if (!productId) {
-    return NextResponse.json({ error: "productId is required." }, { status: 400 });
+  if (!productId || !productIdSchema.safeParse(productId).success) {
+    return NextResponse.json({ error: "Valid productId UUID is required." }, { status: 400 });
   }
 
   const sortParam = searchParams.get("sort");

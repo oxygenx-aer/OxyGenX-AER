@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { mergeGuestCartIntoUserCart } from "@/features/cart/service";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { resolveSafeSiteOrigin, sanitizeRelativeRedirect } from "@/lib/utils/security";
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -18,13 +19,11 @@ export interface AuthActionResult {
 }
 
 async function getSiteOrigin(): Promise<string> {
-  if (process.env.NEXT_PUBLIC_SITE_URL) {
-    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
-  }
   const hdrs = await headers();
-  const host = hdrs.get("x-forwarded-host") ?? hdrs.get("host") ?? "localhost:3000";
-  const proto = hdrs.get("x-forwarded-proto") ?? "http";
-  return `${proto}://${host}`;
+  return resolveSafeSiteOrigin(
+    hdrs.get("x-forwarded-host") ?? hdrs.get("host"),
+    hdrs.get("x-forwarded-proto")
+  );
 }
 
 export async function loginAction(
@@ -60,8 +59,10 @@ export async function loginAction(
 
   await mergeGuestCartIntoUserCart(data.user.id);
 
-  const redirectTo = String(formData.get("redirectTo") || "/account");
-  const safeRedirect = redirectTo.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : "/account";
+  const safeRedirect = sanitizeRelativeRedirect(
+    String(formData.get("redirectTo") || "/account"),
+    "/account"
+  );
   redirect(safeRedirect);
 }
 
@@ -69,9 +70,10 @@ export async function signInWithGoogleAction(
   _prev: AuthActionResult,
   formData: FormData
 ): Promise<AuthActionResult> {
-  const rawNext = String(formData.get("redirectTo") || "/account");
-  const safeRedirect =
-    rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/account";
+  const safeRedirect = sanitizeRelativeRedirect(
+    String(formData.get("redirectTo") || "/account"),
+    "/account"
+  );
 
   const supabase = await createServerSupabaseClient();
   if (!supabase) {

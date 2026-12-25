@@ -90,6 +90,7 @@ export async function POST(request: Request) {
 
     if (
       rpPayment.order_id !== razorpayOrderId ||
+      String(rpPayment.currency ?? "").toUpperCase() !== "INR" ||
       (rpPayment.status !== "captured" && rpPayment.status !== "authorized")
     ) {
       return NextResponse.json(

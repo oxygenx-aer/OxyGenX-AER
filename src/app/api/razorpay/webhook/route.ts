@@ -47,6 +47,10 @@ export async function POST(request: Request) {
       eventIdHeader || `${eventPayload.event}_${paymentEntity.id}_${paymentEntity.order_id}`;
 
     if (eventPayload.event === "payment.captured" || eventPayload.event === "order.paid") {
+      if (paymentEntity.currency && paymentEntity.currency.toUpperCase() !== "INR") {
+        return NextResponse.json({ error: "Unsupported payment currency." }, { status: 400 });
+      }
+
       const { data: order } = await adminDb
         .from("orders")
         .select("id")

@@ -6,9 +6,10 @@ import type { AccountBundle, AccountUserSummary } from "@/components/account/typ
 import { requireAuthenticatedUser, type AuthenticatedContext } from "@/features/auth/service";
 import { getUserOrders } from "@/features/orders/service";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { detectImageMimeFromMagicBytes } from "@/lib/utils/security";
 import { profileUpdateSchema, resetPasswordSchema } from "@/lib/validations/auth";
 import { shippingAddressSchema } from "@/lib/validations/checkout";
-import type { AddressRow } from "@/types/database";
+import type { AddressRow, ProfileRow } from "@/types/database";
 
 export interface SimpleActionResult {
   ok: boolean;
@@ -102,6 +103,36 @@ function mapZodFieldErrors(issues: z.ZodIssue[]): Record<string, string> {
   return result;
 }
 
+async function persistProfilePatch(
+  supabase: NonNullable<Awaited<ReturnType<typeof createServerSupabaseClient>>>,
+  auth: AuthenticatedContext,
+  patch: {
+    full_name?: string;
+    phone?: string | null;
+    avatar_url?: string | null;
+  }
+): Promise<{ data: ProfileRow | null; error: unknown }> {
+  const nowIso = new Date().toISOString();
+  if (auth.profile) {
+    return supabase
+      .from("profiles")
+      .update({ ...patch, updated_at: nowIso })
+      .eq("id", auth.userId)
+      .select("*")
+      .single();
+  }
+
+  return supabase
+    .from("profiles")
+    .insert({
+      id: auth.userId,
+      ...patch,
+      updated_at: nowIso,
+    })
+    .select("*")
+    .single();
+}
+
 export async function refreshAccountBundleAction(): Promise<RefreshBundleResult> {
   try {
     const auth = await requireAuthenticatedUser();
@@ -150,13 +181,10 @@ export async function updateProfileAction(
     const supabase = await createServerSupabaseClient();
     if (!supabase) return { ok: false, message: "Database unavailable." };
 
-    const { error } = await supabase
-      .from("profiles")
-      .update({
-        full_name: parsed.data.fullName,
-        phone: parsed.data.phone || null,
-      })
-      .eq("id", auth.userId);
+    const { error } = await persistProfilePatch(supabase, auth, {
+      full_name: parsed.data.fullName,
+      phone: parsed.data.phone || null,
+    });
 
     if (error) return { ok: false, message: "Failed to save profile details." };
 
@@ -193,24 +221,32 @@ export async function saveAddressAction(
     if (!supabase) return { ok: false, message: "Database unavailable." };
 
     const isDefault = formData.get("is_default") === "on";
+    const { data: created, error } = await supabase
+      .from("addresses")
+      .insert({
+        user_id: auth.userId,
+        full_name: parsed.data.full_name,
+        phone: parsed.data.phone,
+        address_line_1: parsed.data.address_line_1,
+        address_line_2: parsed.data.address_line_2 || null,
+        city: parsed.data.city,
+        state: parsed.data.state,
+        postal_code: parsed.data.postal_code,
+        country: parsed.data.country,
+        is_default: isDefault,
+      })
+      .select("id")
+      .single();
+
+    if (error || !created) return { ok: false, message: "Could not save shipping address." };
+
     if (isDefault) {
-      await supabase.from("addresses").update({ is_default: false }).eq("user_id", auth.userId);
+      await supabase
+        .from("addresses")
+        .update({ is_default: false })
+        .eq("user_id", auth.userId)
+        .neq("id", created.id);
     }
-
-    const { error } = await supabase.from("addresses").insert({
-      user_id: auth.userId,
-      full_name: parsed.data.full_name,
-      phone: parsed.data.phone,
-      address_line_1: parsed.data.address_line_1,
-      address_line_2: parsed.data.address_line_2 || null,
-      city: parsed.data.city,
-      state: parsed.data.state,
-      postal_code: parsed.data.postal_code,
-      country: parsed.data.country,
-      is_default: isDefault,
-    });
-
-    if (error) return { ok: false, message: "Could not save shipping address." };
 
     revalidatePath("/account");
     revalidatePath("/checkout");
@@ -243,16 +279,10 @@ export async function saveProfileDetailsAction(input: {
     if (!supabase) return { ok: false, message: "Database unavailable." };
 
     const nowIso = new Date().toISOString();
-    const { data, error } = await supabase
-      .from("profiles")
-      .update({
-        full_name: parsed.data.fullName,
-        phone: parsed.data.phone || null,
-        updated_at: nowIso,
-      })
-      .eq("id", auth.userId)
-      .select("*")
-      .single();
+    const { data, error } = await persistProfilePatch(supabase, auth, {
+      full_name: parsed.data.fullName,
+      phone: parsed.data.phone || null,
+    });
 
     if (error) {
       return { ok: false, message: "Failed to save profile details." };
@@ -303,17 +333,25 @@ export async function uploadAvatarAction(formData: FormData): Promise<AvatarActi
       return { ok: false, message: "Image must be 2 MB or smaller." };
     }
 
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const detectedMime = detectImageMimeFromMagicBytes(bytes);
+    if (!detectedMime || detectedMime !== file.type) {
+      return {
+        ok: false,
+        message: "Uploaded file contents do not match a valid JPG, PNG, or WebP image.",
+      };
+    }
+
     const supabase = await createServerSupabaseClient();
     if (!supabase) return { ok: false, message: "Storage service is unavailable." };
 
     const previousPath = extractOwnedAvatarPath(auth.profile?.avatar_url, auth.userId);
     const objectPath = `${auth.userId}/avatar-${Date.now()}.${ext}`;
-    const bytes = new Uint8Array(await file.arrayBuffer());
 
     const { error: uploadError } = await supabase.storage
       .from(AVATAR_BUCKET)
       .upload(objectPath, bytes, {
-        contentType: file.type,
+        contentType: detectedMime,
         upsert: false,
       });
 
@@ -326,13 +364,9 @@ export async function uploadAvatarAction(formData: FormData): Promise<AvatarActi
       .getPublicUrl(objectPath);
     const newAvatarUrl = publicUrlData.publicUrl;
 
-    const { error: profileError } = await supabase
-      .from("profiles")
-      .update({
-        avatar_url: newAvatarUrl,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", auth.userId);
+    const { error: profileError } = await persistProfilePatch(supabase, auth, {
+      avatar_url: newAvatarUrl,
+    });
 
     if (profileError) {
       await supabase.storage.from(AVATAR_BUCKET).remove([objectPath]).catch(() => {});
@@ -365,13 +399,9 @@ export async function removeAvatarAction(): Promise<AvatarActionResult> {
 
     const previousPath = extractOwnedAvatarPath(auth.profile?.avatar_url, auth.userId);
 
-    const { error } = await supabase
-      .from("profiles")
-      .update({
-        avatar_url: null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", auth.userId);
+    const { error } = await persistProfilePatch(supabase, auth, {
+      avatar_url: null,
+    });
 
     if (error) {
       return { ok: false, message: "Unable to remove profile photo." };
@@ -446,13 +476,6 @@ export async function upsertAddressAction(input: {
     const isFirst = !isEdit && existingList.length === 0;
     const makeDefault = Boolean(input.is_default) || isFirst;
 
-    if (makeDefault) {
-      await supabase
-        .from("addresses")
-        .update({ is_default: false })
-        .eq("user_id", auth.userId);
-    }
-
     const payload = {
       full_name: parsed.data.full_name,
       phone: parsed.data.phone,
@@ -465,6 +488,7 @@ export async function upsertAddressAction(input: {
       is_default: makeDefault,
     };
 
+    let savedId = trimmedId;
     if (isEdit) {
       const { error } = await supabase
         .from("addresses")
@@ -476,14 +500,27 @@ export async function upsertAddressAction(input: {
         return { ok: false, message: "Could not update shipping address." };
       }
     } else {
-      const { error } = await supabase.from("addresses").insert({
-        user_id: auth.userId,
-        ...payload,
-      });
+      const { data: created, error } = await supabase
+        .from("addresses")
+        .insert({
+          user_id: auth.userId,
+          ...payload,
+        })
+        .select("id")
+        .single();
 
-      if (error) {
+      if (error || !created) {
         return { ok: false, message: "Could not save shipping address." };
       }
+      savedId = created.id;
+    }
+
+    if (makeDefault && savedId) {
+      await supabase
+        .from("addresses")
+        .update({ is_default: false })
+        .eq("user_id", auth.userId)
+        .neq("id", savedId);
     }
 
     let updated = await fetchUserAddresses(supabase, auth.userId);
@@ -533,8 +570,6 @@ export async function setDefaultAddressAction(addressId: string): Promise<Addres
       return { ok: false, message: "Address not found." };
     }
 
-    await supabase.from("addresses").update({ is_default: false }).eq("user_id", auth.userId);
-
     const { error } = await supabase
       .from("addresses")
       .update({ is_default: true, updated_at: new Date().toISOString() })
@@ -544,6 +579,12 @@ export async function setDefaultAddressAction(addressId: string): Promise<Addres
     if (error) {
       return { ok: false, message: "Unable to update default delivery address." };
     }
+
+    await supabase
+      .from("addresses")
+      .update({ is_default: false })
+      .eq("user_id", auth.userId)
+      .neq("id", addressId);
 
     const updated = await fetchUserAddresses(supabase, auth.userId);
     revalidatePath("/account");
@@ -704,6 +745,10 @@ export async function changePasswordAction(input: {
 export async function deleteAddressAction(addressId: string): Promise<SimpleActionResult> {
   try {
     const auth = await requireAuthenticatedUser();
+    if (!uuidSchema.safeParse(addressId).success) {
+      return { ok: false, message: "Invalid address identifier." };
+    }
+
     const supabase = await createServerSupabaseClient();
     if (!supabase) return { ok: false, message: "Database unavailable." };
 
