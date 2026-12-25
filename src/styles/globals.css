@@ -878,24 +878,11 @@ section.s {
   gap: 10px;
 }
 
-.aer-root .btn.contact-submit-btn,
-.aer-root .btn.contact-copy-btn {
+.aer-root .btn.contact-submit-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   margin-top: 8px;
-}
-
-.aer-root .btn.contact-copy-btn {
-  background: transparent;
-  color: var(--s);
-  border-color: #dce8d966;
-}
-
-.aer-root .btn.contact-copy-btn:hover {
-  background: var(--a);
-  color: var(--f);
-  border-color: var(--a);
 }
 
 #contact #st {

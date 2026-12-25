@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, Copy, MessageCircle, User } from "lucide-react";
+import { ChevronDown, MessageCircle, User } from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -930,24 +930,6 @@ export function OxygenAerSite() {
     };
   };
 
-  const handleCopyEnquiry = async () => {
-    const form = contactFormRef.current;
-    if (!form) return;
-    if (!form.reportValidity()) return;
-
-    const payload = readEnquiryPayload(form);
-    const formatted = buildWhatsAppEnquiryMessage(payload);
-    const waUrl = buildWhatsAppEnquiryUrl(payload, STORE_CONFIG.whatsappNumber);
-    setWhatsappHref(waUrl);
-
-    try {
-      await navigator.clipboard.writeText(formatted);
-      setStatus("Structured enquiry copied. You can also send it directly on WhatsApp below.");
-    } catch {
-      setStatus("Copy was blocked by your browser. Use Send via WhatsApp below.");
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -1505,14 +1487,6 @@ export function OxygenAerSite() {
               <button className="btn contact-submit-btn" type="submit" disabled={submitting}>
                 <MessageCircle size={16} strokeWidth={2} aria-hidden="true" />
                 <span>{submitting ? "Opening WhatsApp…" : "Send via WhatsApp"}</span>
-              </button>
-              <button
-                className="btn contact-copy-btn"
-                type="button"
-                onClick={handleCopyEnquiry}
-              >
-                <Copy size={15} strokeWidth={1.9} aria-hidden="true" />
-                <span>Copy enquiry</span>
               </button>
             </div>
             <p id="st" className="contact-status" role="status">
