@@ -65,6 +65,45 @@ export async function loginAction(
   redirect(safeRedirect);
 }
 
+export async function signInWithGoogleAction(
+  _prev: AuthActionResult,
+  formData: FormData
+): Promise<AuthActionResult> {
+  const rawNext = String(formData.get("redirectTo") || "/account");
+  const safeRedirect =
+    rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/account";
+
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) {
+    return {
+      ok: false,
+      message:
+        "Google sign-in requires Supabase credentials and the Google OAuth provider to be configured in .env.local.",
+    };
+  }
+
+  const origin = await getSiteOrigin();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(safeRedirect)}`,
+      queryParams: {
+        access_type: "offline",
+        prompt: "select_account",
+      },
+    },
+  });
+
+  if (error || !data?.url) {
+    return {
+      ok: false,
+      message: error?.message || "Unable to connect to Google sign-in right now.",
+    };
+  }
+
+  redirect(data.url);
+}
+
 export async function registerAction(
   _prev: AuthActionResult,
   formData: FormData

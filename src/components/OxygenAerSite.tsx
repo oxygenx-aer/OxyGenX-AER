@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, User } from "lucide-react";
+import { ChevronDown, Copy, MessageCircle, User } from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -19,6 +19,7 @@ import { HoverFieldHint } from "@/components/HoverFieldHint";
 import { TechnologySection } from "@/components/TechnologySection";
 import { STORE_CONFIG } from "@/constants/store";
 import { AER_FAQS } from "@/lib/seo";
+import { buildWhatsAppEnquiryMessage, buildWhatsAppEnquiryUrl } from "@/lib/whatsapp";
 
 const TOTAL_FRAMES = 240;
 const getFrameUrl = (idx: number) => `/aer/frames/f_${String(idx).padStart(3, "0")}.webp`;
@@ -337,9 +338,11 @@ export function OxygenAerSite() {
   const mqTrackRef = useRef<HTMLDivElement>(null);
 
   const [status, setStatus] = useState(
-    "This form does not send yet. It copies your enquiry so you can paste it into an email."
+    "Submit to open WhatsApp with your structured enquiry ready to send to +91 98259 01278."
   );
+  const [whatsappHref, setWhatsappHref] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const contactFormRef = useRef<HTMLFormElement>(null);
   const [enquiryType, setEnquiryType] = useState<EnquiryOption>(ENQUIRY_OPTIONS[0]);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
   const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(null);
@@ -369,9 +372,10 @@ export function OxygenAerSite() {
   };
 
   const [authSession, setAuthSession] = useState<{
+    configured: boolean;
     authenticated: boolean;
     fullName: string;
-  }>({ authenticated: false, fullName: "" });
+  }>({ configured: false, authenticated: false, fullName: "" });
 
   useEffect(() => {
     let active = true;
@@ -380,10 +384,12 @@ export function OxygenAerSite() {
         const res = await fetch("/api/auth/session", { cache: "no-store" });
         if (!active || !res.ok) return;
         const data = (await res.json()) as {
+          configured?: boolean;
           authenticated?: boolean;
           user?: { fullName?: string; email?: string } | null;
         };
         setAuthSession({
+          configured: Boolean(data.configured),
           authenticated: Boolean(data.authenticated),
           fullName: data.user?.fullName || data.user?.email || "",
         });
@@ -912,46 +918,76 @@ export function OxygenAerSite() {
     };
   }, []);
 
+  const readEnquiryPayload = (form: HTMLFormElement) => {
+    const formData = new FormData(form);
+    return {
+      name: String(formData.get("Name") ?? "").trim(),
+      email: String(formData.get("Email") ?? "").trim(),
+      phone: String(formData.get("Phone") ?? "").trim(),
+      organisation: String(formData.get("Organisation") ?? "").trim(),
+      enquiryType: String(formData.get("Type") ?? enquiryType).trim() || enquiryType,
+      message: String(formData.get("Message") ?? "").trim(),
+    };
+  };
+
+  const handleCopyEnquiry = async () => {
+    const form = contactFormRef.current;
+    if (!form) return;
+    if (!form.reportValidity()) return;
+
+    const payload = readEnquiryPayload(form);
+    const formatted = buildWhatsAppEnquiryMessage(payload);
+    const waUrl = buildWhatsAppEnquiryUrl(payload, STORE_CONFIG.whatsappNumber);
+    setWhatsappHref(waUrl);
+
+    try {
+      await navigator.clipboard.writeText(formatted);
+      setStatus("Structured enquiry copied. You can also send it directly on WhatsApp below.");
+    } catch {
+      setStatus("Copy was blocked by your browser. Use Send via WhatsApp below.");
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const formData = new FormData(form);
-    const name = String(formData.get("Name") ?? "");
-    const email = String(formData.get("Email") ?? "");
-    const subject = String(formData.get("Type") ?? "Product demo");
-    const message = String(formData.get("Message") ?? "");
+    const payload = readEnquiryPayload(form);
+    const formattedMessage = buildWhatsAppEnquiryMessage(payload);
+    const waUrl = buildWhatsAppEnquiryUrl(payload, STORE_CONFIG.whatsappNumber);
 
+    setWhatsappHref(waUrl);
     setSubmitting(true);
-    setStatus("Sending…");
+
+    // Open WhatsApp synchronously within the submit gesture; note `noopener` causes window.open to return null per HTML spec.
+    window.open(waUrl, "_blank", "noopener,noreferrer");
 
     try {
-      const res = await fetch("/api/support", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, subject, message }),
-      });
-
-      if (res.ok) {
-        setStatus("Enquiry sent and saved.");
-        form.reset();
-        setEnquiryType(ENQUIRY_OPTIONS[0]);
-        return;
-      }
-
-      const text = [...formData.entries()].map((x) => `${x[0]}: ${x[1]}`).join("\n");
-      await navigator.clipboard.writeText(text);
-      setStatus("Enquiry copied. Paste it into an email to send it.");
+      await navigator.clipboard?.writeText(formattedMessage);
     } catch {
-      try {
-        const text = [...formData.entries()].map((x) => `${x[0]}: ${x[1]}`).join("\n");
-        await navigator.clipboard.writeText(text);
-        setStatus("Enquiry copied. Paste it into an email to send it.");
-      } catch {
-        setStatus("Copy was blocked. Select your message text and copy it manually.");
-      }
-    } finally {
-      setSubmitting(false);
+      // Clipboard write is a convenience fallback and never blocks WhatsApp submission.
     }
+
+    if (authSession.configured) {
+      try {
+        await fetch("/api/support", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: payload.name,
+            email: payload.email,
+            subject: payload.enquiryType,
+            message: formattedMessage,
+          }),
+        });
+      } catch {
+        // Support DB logging runs best-effort without blocking WhatsApp forwarding.
+      }
+    }
+
+    setSubmitting(false);
+    setStatus("WhatsApp opened with your structured enquiry ready to send to +91 98259 01278.");
+    form.reset();
+    setEnquiryType(ENQUIRY_OPTIONS[0]);
   };
 
   return (
@@ -1428,7 +1464,7 @@ export function OxygenAerSite() {
           sustainable air purification.
         </p>
         <div className="contact-grid">
-          <form onSubmit={handleSubmit}>
+          <form ref={contactFormRef} onSubmit={handleSubmit}>
             <label>
               Name
               <span className="field-wrap field-wrap--text">
@@ -1465,13 +1501,32 @@ export function OxygenAerSite() {
                 <HoverFieldHint text="Enter your message" />
               </span>
             </label>
-            <div>
-              <button className="btn" type="submit" disabled={submitting}>
-                {submitting ? "Sending…" : "Copy enquiry"}
+            <div className="contact-actions">
+              <button className="btn contact-submit-btn" type="submit" disabled={submitting}>
+                <MessageCircle size={16} strokeWidth={2} aria-hidden="true" />
+                <span>{submitting ? "Opening WhatsApp…" : "Send via WhatsApp"}</span>
+              </button>
+              <button
+                className="btn contact-copy-btn"
+                type="button"
+                onClick={handleCopyEnquiry}
+              >
+                <Copy size={15} strokeWidth={1.9} aria-hidden="true" />
+                <span>Copy enquiry</span>
               </button>
             </div>
-            <p id="st" role="status">
-              {status}
+            <p id="st" className="contact-status" role="status">
+              <span>{status}</span>
+              {whatsappHref ? (
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contact-wa-fallback"
+                >
+                  Open WhatsApp Chat →
+                </a>
+              ) : null}
             </p>
           </form>
 

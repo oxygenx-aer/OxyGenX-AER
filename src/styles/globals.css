@@ -865,9 +865,53 @@ section.s {
   color: var(--s);
 }
 
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.aer-root .btn.contact-submit-btn,
+.aer-root .btn.contact-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.aer-root .btn.contact-copy-btn {
+  background: transparent;
+  color: var(--s);
+  border-color: #dce8d966;
+}
+
+.aer-root .btn.contact-copy-btn:hover {
+  background: var(--a);
+  color: var(--f);
+  border-color: var(--a);
+}
+
 #contact #st {
   font-size: 14px;
   color: var(--s);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.contact-wa-fallback {
+  color: var(--a);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid #a7d94b88;
+  padding-bottom: 1px;
+}
+
+.contact-wa-fallback:hover {
+  color: var(--i);
+  border-color: var(--i);
 }
 
 @media (max-width: 900px) {
@@ -876,6 +920,10 @@ section.s {
   .journey-grid,
   .tech-hero-grid {
     grid-template-columns: 1fr;
+  }
+
+  .contact-aside {
+    margin-top: 0;
   }
 
   .journey-grid {
@@ -1945,6 +1993,39 @@ img.rv.in {
   display: grid;
   gap: 12px;
   max-width: none;
+}
+
+.auth-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-oauth-form {
+  display: grid;
+  gap: 8px;
+  max-width: none;
+}
+
+.aer-root .btn.auth-btn-google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 11px 18px;
+  background: #ffffff;
+  color: var(--f);
+  border: 1px solid #c2cbc4;
+  border-radius: 40px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.aer-root .btn.auth-btn-google:hover {
+  background: var(--s);
+  color: var(--f);
+  border-color: var(--f);
 }
 
 .auth-field {
