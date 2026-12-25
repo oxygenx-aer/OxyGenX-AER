@@ -200,12 +200,6 @@ export function LoginForm({
 
   return (
     <div className="auth-stack">
-      <GoogleOAuthForm redirectTo={redirectTo} label="Continue with Google" />
-
-      <div className="auth-divider" aria-hidden="true">
-        <span>or continue with email</span>
-      </div>
-
       <form action={action} className="auth-form">
         <input type="hidden" name="redirectTo" value={redirectTo} />
         {callbackError ? (
@@ -258,20 +252,26 @@ export function LoginForm({
           <span>{pending ? "Signing in…" : "Sign in"}</span>
           <ArrowRight size={16} strokeWidth={2} />
         </button>
-
-        <QuickExploreLinks />
-
-        <p className="auth-switch">
-          Don&apos;t have an account?{" "}
-          {onSwitchToRegister ? (
-            <button type="button" className="auth-switch-btn" onClick={onSwitchToRegister}>
-              Create an account
-            </button>
-          ) : (
-            <Link href="/auth/register">Create an account</Link>
-          )}
-        </p>
       </form>
+
+      <div className="auth-divider" aria-hidden="true">
+        <span>or continue with</span>
+      </div>
+
+      <GoogleOAuthForm redirectTo={redirectTo} label="Continue with Google" />
+
+      <QuickExploreLinks />
+
+      <p className="auth-switch">
+        Don&apos;t have an account?{" "}
+        {onSwitchToRegister ? (
+          <button type="button" className="auth-switch-btn" onClick={onSwitchToRegister}>
+            Create an account
+          </button>
+        ) : (
+          <Link href="/auth/register">Create an account</Link>
+        )}
+      </p>
     </div>
   );
 }
