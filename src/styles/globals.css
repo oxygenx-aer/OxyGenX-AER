@@ -865,6 +865,12 @@ section.s {
   color: var(--s);
 }
 
+.contact-address {
+  width: fit-content;
+  border-bottom: 1px solid #a7d94b66;
+  padding-bottom: 2px;
+}
+
 .contact-actions {
   display: flex;
   flex-wrap: wrap;

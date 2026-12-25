@@ -1556,7 +1556,7 @@ export function OxygenAerSite() {
                 >
                   Instagram: {STORE_CONFIG.instagramHandle}
                 </a>
-                <p className="contact-note">
+                <p className="contact-note contact-address">
                   Address: Shed No. 26, Shreedhar Industrial Park, Opposite Shimla Motors,
                   Odhav-Nikol Ring Road Near Shrinathji Estate, Nikol, Ahmedabad, Pincode: 382350
                 </p>
