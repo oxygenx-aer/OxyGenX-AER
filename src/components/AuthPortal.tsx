@@ -42,7 +42,7 @@ export function AuthPortal({
   const copy = MODE_COPY[mode];
 
   return (
-    <AuthShell kicker={copy.kicker} title={copy.title} subtitle={copy.subtitle}>
+    <AuthShell kicker={copy.kicker} title={copy.title} subtitle={copy.subtitle} stageKey={mode}>
       {!supabaseConfigured ? (
         <p className="auth-notice">
           Supabase authentication credentials are not configured in this environment yet. Forms

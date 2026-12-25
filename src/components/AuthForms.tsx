@@ -108,7 +108,9 @@ function PasswordField({
           aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
           aria-pressed={visible}
         >
-          {visible ? <EyeOff size={16} strokeWidth={1.85} /> : <Eye size={16} strokeWidth={1.85} />}
+          <span key={visible ? "open" : "closed"} className="auth-eye-icon">
+            {visible ? <EyeOff size={16} strokeWidth={1.85} /> : <Eye size={16} strokeWidth={1.85} />}
+          </span>
         </button>
       </span>
       {error ? <span className="auth-field-error">{error}</span> : null}
@@ -152,7 +154,7 @@ function GoogleOAuthForm({
     <form action={action} className="auth-oauth-form">
       <input type="hidden" name="redirectTo" value={redirectTo} />
       <button className="btn auth-btn-google" type="submit" disabled={pending}>
-        <GoogleMark />
+        {pending ? <span className="ox-auth-spinner" aria-hidden="true" /> : <GoogleMark />}
         <span>{pending ? "Connecting to Google…" : label}</span>
       </button>
       {state.message ? (
@@ -249,8 +251,9 @@ export function LoginForm({
         ) : null}
 
         <button className="btn auth-btn-primary" type="submit" disabled={pending}>
+          {pending ? <span className="ox-auth-spinner" aria-hidden="true" /> : null}
           <span>{pending ? "Signing in…" : "Sign in"}</span>
-          <ArrowRight size={16} strokeWidth={2} />
+          {pending ? null : <ArrowRight className="auth-btn-arrow" size={16} strokeWidth={2} />}
         </button>
       </form>
 
@@ -339,8 +342,9 @@ export function RegisterForm({ onSwitchToLogin }: { onSwitchToLogin?: () => void
       ) : null}
 
       <button className="btn auth-btn-primary" type="submit" disabled={pending}>
+        {pending ? <span className="ox-auth-spinner" aria-hidden="true" /> : null}
         <span>{pending ? "Creating account…" : "Create account"}</span>
-        <ArrowRight size={16} strokeWidth={2} />
+        {pending ? null : <ArrowRight className="auth-btn-arrow" size={16} strokeWidth={2} />}
       </button>
 
       <QuickExploreLinks />
@@ -386,8 +390,9 @@ export function ForgotPasswordForm({ onSwitchToLogin }: { onSwitchToLogin?: () =
       ) : null}
 
       <button className="btn auth-btn-primary" type="submit" disabled={pending}>
+        {pending ? <span className="ox-auth-spinner" aria-hidden="true" /> : null}
         <span>{pending ? "Sending reset link…" : "Send reset link"}</span>
-        <ArrowRight size={16} strokeWidth={2} />
+        {pending ? null : <ArrowRight className="auth-btn-arrow" size={16} strokeWidth={2} />}
       </button>
 
       <QuickExploreLinks />
@@ -439,8 +444,9 @@ export function ResetPasswordForm() {
       ) : null}
 
       <button className="btn auth-btn-primary" type="submit" disabled={pending}>
+        {pending ? <span className="ox-auth-spinner" aria-hidden="true" /> : null}
         <span>{pending ? "Updating…" : "Update password"}</span>
-        <ArrowRight size={16} strokeWidth={2} />
+        {pending ? null : <ArrowRight className="auth-btn-arrow" size={16} strokeWidth={2} />}
       </button>
 
       <QuickExploreLinks />
