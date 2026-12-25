@@ -1,21 +1,87 @@
 import type { Metadata } from "next";
+import { Inter, Newsreader } from "next/font/google";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AddressAddForm, ProfileUpdateForm } from "@/components/AuthForms";
+import { AccountDashboard } from "@/components/account/AccountDashboard";
+import type { AccountBundle } from "@/components/account/types";
 import { AuthPageFrame } from "@/components/AuthPageFrame";
-import { signOutAction } from "@/features/auth/actions";
 import { getCurrentUserWithProfile } from "@/features/auth/service";
 import { getUserOrders } from "@/features/orders/service";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { formatDate, formatINR } from "@/lib/utils/format";
 import type { AddressRow } from "@/types/database";
+import "@/styles/account-dashboard.css";
+
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Account",
-  description: "Manage your OxyGenX profile, saved addresses, and orders.",
+  description:
+    "Manage your OxyGenX AER account details, order history, saved shipping addresses, and security preferences.",
   robots: { index: false, follow: false },
 };
+
+function AccountSkeletonFallback() {
+  return (
+    <div className="ox-acct" aria-busy="true" aria-label="Loading account dashboard">
+      <header className="ox-header">
+        <div className="ox-header-inner">
+          <Link href="/" className="auth-brand" aria-label="OxyGenX AER Home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/oxygenx/oxygenx-aer-logo-light.png"
+              alt="OxyGenX AER"
+              width={1360}
+              height={506}
+              className="auth-brand-logo"
+            />
+          </Link>
+          <Link href="/" className="btn auth-back-btn">
+            Back to OxyGenX AER
+          </Link>
+        </div>
+      </header>
+      <main className="ox-main">
+        <div style={{ display: "flex", flexDirection: "column", gap: 14, marginBottom: 32 }}>
+          <div className="ox-skeleton" style={{ height: 14, width: 160 }} />
+          <div className="ox-skeleton" style={{ height: 42, width: 290 }} />
+          <div className="ox-skeleton" style={{ height: 18, width: 380, maxWidth: "100%" }} />
+        </div>
+        <div className="ox-overview-grid">
+          <div className="ox-card" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              <div className="ox-skeleton" style={{ width: 56, height: 56, borderRadius: 999 }} />
+              <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
+                <div className="ox-skeleton" style={{ height: 16, width: "55%" }} />
+                <div className="ox-skeleton" style={{ height: 13, width: "75%" }} />
+              </div>
+            </div>
+            <div className="ox-skeleton" style={{ height: 42, width: "100%" }} />
+            <div className="ox-skeleton" style={{ height: 42, width: "100%" }} />
+          </div>
+          <div className="ox-card" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div className="ox-skeleton" style={{ height: 22, width: "45%" }} />
+            <div className="ox-skeleton" style={{ height: 170, width: "100%" }} />
+            <div className="ox-skeleton" style={{ height: 40, width: 180 }} />
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
 
 async function AccountContent() {
   const auth = await getCurrentUserWithProfile();
@@ -31,109 +97,42 @@ async function AccountContent() {
           .from("addresses")
           .select("*")
           .eq("user_id", auth.userId)
+          .order("is_default", { ascending: false })
           .order("created_at", { ascending: false })
       : Promise.resolve({ data: [] as AddressRow[] }),
   ]);
 
-  const addresses = (addressesRes.data as AddressRow[] | null) ?? [];
+  const initialBundle: AccountBundle = {
+    user: {
+      id: auth.userId,
+      fullName: auth.profile?.full_name ?? "",
+      email: auth.email,
+      phone: auth.profile?.phone ?? "",
+      avatarUrl: auth.profile?.avatar_url ?? null,
+      emailConfirmed: auth.emailConfirmed,
+      status: auth.emailConfirmed ? "Active" : "Pending verification",
+      authMethod: auth.authMethod,
+      hasPasswordAuth: auth.hasPasswordAuth,
+      lastSignInAt: auth.lastSignInAt,
+      createdAt: auth.accountCreatedAt ?? auth.profile?.created_at ?? null,
+      updatedAt: auth.profile?.updated_at ?? null,
+      role: auth.profile?.role ?? "customer",
+    },
+    orders,
+    addresses: (addressesRes.data as AddressRow[] | null) ?? [],
+  };
 
-  return (
-    <>
-      <div className="account-header">
-        <div>
-          <div className="auth-kicker">Signed in as</div>
-          <h1>{auth.profile?.full_name || auth.email}</h1>
-          <p className="auth-subtitle">{auth.email}</p>
-        </div>
-        <form action={signOutAction}>
-          <button type="submit" className="btn">
-            Sign out
-          </button>
-        </form>
-      </div>
-
-      <div className="account-grid">
-        <section className="account-panel">
-          <h2>Profile</h2>
-          <ProfileUpdateForm
-            defaultName={auth.profile?.full_name ?? ""}
-            defaultPhone={auth.profile?.phone ?? ""}
-          />
-        </section>
-
-        <section className="account-panel">
-          <h2>Orders</h2>
-          {orders.length === 0 ? (
-            <p className="account-empty">No orders placed yet.</p>
-          ) : (
-            <ul className="account-list">
-              {orders.map((order) => (
-                <li key={order.id}>
-                  <div>
-                    <strong>{order.order_number}</strong>
-                    <span>{formatDate(order.created_at)}</span>
-                  </div>
-                  <div>
-                    <span>{order.order_status}</span>
-                    <strong>{formatINR(order.total_amount)}</strong>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="account-panel">
-          <h2>Saved addresses</h2>
-          {addresses.length === 0 ? (
-            <p className="account-empty">No shipping addresses saved yet.</p>
-          ) : (
-            <ul className="account-list">
-              {addresses.map((addr) => (
-                <li key={addr.id}>
-                  <div>
-                    <strong>{addr.full_name}</strong>
-                    <span>
-                      {addr.address_line_1}, {addr.city}, {addr.state} {addr.postal_code}
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div style={{ marginTop: 24 }}>
-            <h3>Add shipping address</h3>
-            <AddressAddForm />
-          </div>
-        </section>
-      </div>
-    </>
-  );
+  return <AccountDashboard initialBundle={initialBundle} />;
 }
 
 export default function AccountPage() {
   return (
-    <AuthPageFrame>
-      <header className="auth-topbar">
-        <Link href="/" className="auth-brand" aria-label="OxyGenX AER Home">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/oxygenx/oxygenx-aer-logo-light.png"
-            alt="OxyGenX AER"
-            width={1360}
-            height={506}
-            className="auth-brand-logo"
-          />
-        </Link>
-        <Link href="/" className="btn auth-back-btn">
-          Back to OxyGenX AER
-        </Link>
-      </header>
-      <main className="account-main">
-        <Suspense fallback={<p className="auth-loading">Loading your account…</p>}>
+    <div className={`${newsreader.variable} ${inter.variable}`}>
+      <AuthPageFrame>
+        <Suspense fallback={<AccountSkeletonFallback />}>
           <AccountContent />
         </Suspense>
-      </main>
-    </AuthPageFrame>
+      </AuthPageFrame>
+    </div>
   );
 }

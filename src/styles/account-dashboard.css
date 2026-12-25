@@ -1,0 +1,2072 @@
+/* ==========================================================================
+   OxyGenX AER — Scoped User Account & Profile Dashboard Styles
+   Strictly scoped under `.ox-acct` so global styles, official logos,
+   shared `.btn` hover/magnetic effects, cursors, and site animations
+   remain completely untouched.
+   ========================================================================== */
+
+.ox-acct {
+  --ox-forest: #092b20;
+  --ox-botanical: #0d3b2c;
+  --ox-lime: #8cc63f;
+  --ox-lime-soft: #eef5e6;
+  --ox-canvas: #f7f8f3;
+  --ox-surface: #ffffff;
+  --ox-ink: #202923;
+  --ox-secondary: #858d86;
+  --ox-hairline: #e7ebe4;
+  --ox-success-bg: #edf5ee;
+  --ox-success-text: #23573a;
+  --ox-success-border: #cde0d0;
+  --ox-danger: #9f1239;
+  --ox-danger-bg: #fff1f2;
+  --ox-danger-border: #fecdd3;
+  --ox-shadow-card:
+    0 1px 2px rgba(9, 43, 32, 0.03),
+    0 8px 24px -16px rgba(9, 43, 32, 0.08);
+  --ox-shadow-card-hover:
+    0 2px 6px rgba(9, 43, 32, 0.04),
+    0 14px 32px -16px rgba(9, 43, 32, 0.12);
+  --ox-shadow-popover:
+    0 12px 32px -8px rgba(9, 43, 32, 0.14),
+    0 2px 6px rgba(9, 43, 32, 0.04);
+  --ox-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --ox-font-serif: var(--font-newsreader), Georgia, serif;
+  --ox-font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --ox-font-mono: var(--font-ibm-plex-mono), monospace;
+
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ox-canvas);
+  color: var(--ox-ink);
+  font-family: var(--ox-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
+}
+
+.ox-acct ::selection {
+  background-color: rgba(140, 198, 63, 0.25);
+  color: var(--ox-forest);
+}
+
+.ox-acct .ox-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ox-acct .ox-skip-link:focus {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 8px 16px;
+  clip: auto;
+  border-radius: 8px;
+  background: var(--ox-forest);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ox-acct .ox-serif {
+  font-family: var(--ox-font-serif);
+}
+
+.ox-acct .ox-mono {
+  font-family: var(--ox-font-mono);
+}
+
+.ox-acct .ox-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.ox-acct :focus-visible {
+  outline: 2px solid var(--ox-botanical);
+  outline-offset: 2px;
+}
+
+/* Entrance Motion & Skeleton */
+@keyframes oxFadeUpIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes oxSkeletonPulse {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes oxSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ox-acct .ox-enter {
+  animation: oxFadeUpIn 0.48s var(--ox-ease-out-expo) both;
+}
+
+.ox-acct .ox-stagger-1 {
+  animation-delay: 0.04s;
+}
+
+.ox-acct .ox-skeleton {
+  background: linear-gradient(90deg, #ecefe8 25%, #f4f6f1 50%, #ecefe8 75%);
+  background-size: 200% 100%;
+  animation: oxSkeletonPulse 1.6s ease-in-out infinite;
+  border-radius: 10px;
+}
+
+.ox-acct .ox-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 999px;
+  animation: oxSpin 0.65s linear infinite;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   1. Sticky Header (Preserves Official Logo & Existing .btn.auth-back-btn)
+   -------------------------------------------------------------------------- */
+.ox-acct .ox-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 76px;
+  background-color: rgba(247, 248, 243, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--ox-hairline);
+}
+
+.ox-acct .ox-header-inner {
+  max-width: 1220px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ox-acct .ox-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ox-acct .ox-cmd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ox-hairline);
+  background: var(--ox-surface);
+  color: var(--ox-secondary);
+  font: 500 12px/1 var(--ox-font-sans);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.ox-acct .ox-cmd-trigger:hover {
+  border-color: rgba(9, 43, 32, 0.35);
+  color: var(--ox-forest);
+}
+
+.ox-acct .ox-kbd {
+  font-family: var(--ox-font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--ox-canvas);
+  border: 1px solid var(--ox-hairline);
+  color: var(--ox-secondary);
+}
+
+.ox-acct .ox-header-menu-wrap {
+  position: relative;
+}
+
+.ox-acct .ox-header-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--ox-hairline);
+  background: var(--ox-surface);
+  color: var(--ox-ink);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.ox-acct .ox-header-menu-btn:hover {
+  border-color: rgba(9, 43, 32, 0.3);
+}
+
+.ox-acct .ox-header-first {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ox-ink);
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ox-acct .ox-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--ox-forest);
+  color: #ffffff;
+  font-weight: 600;
+  overflow: hidden;
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+}
+
+.ox-acct .ox-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ox-acct .ox-avatar--xs {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+
+.ox-acct .ox-avatar--sm {
+  width: 44px;
+  height: 44px;
+  font-size: 14px;
+  box-shadow: 0 0 0 2px #ffffff, 0 2px 6px rgba(9, 43, 32, 0.08);
+}
+
+.ox-acct .ox-avatar--md {
+  width: 56px;
+  height: 56px;
+  font-size: 18px;
+}
+
+.ox-acct .ox-avatar--lg {
+  width: 64px;
+  height: 64px;
+  font-size: 20px;
+}
+
+.ox-acct .ox-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 228px;
+  border-radius: 16px;
+  background: var(--ox-surface);
+  border: 1px solid var(--ox-hairline);
+  box-shadow: var(--ox-shadow-popover);
+  padding: 6px 0;
+  z-index: 50;
+  transform-origin: top right;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.18s ease, transform 0.22s var(--ox-ease-out-expo);
+}
+
+.ox-acct .ox-dropdown.is-closed {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  pointer-events: none;
+}
+
+.ox-acct .ox-dropdown-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--ox-hairline);
+}
+
+.ox-acct .ox-dropdown-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ox-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ox-acct .ox-dropdown-email {
+  font-size: 12px;
+  color: var(--ox-secondary);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ox-acct .ox-dropdown-group {
+  padding: 4px 0;
+}
+
+.ox-acct .ox-dropdown-footer {
+  padding-top: 4px;
+  border-top: 1px solid var(--ox-hairline);
+}
+
+.ox-acct .ox-dropdown-item {
+  width: 100%;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ox-ink);
+  font: 500 13px/1.3 var(--ox-font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.ox-acct .ox-dropdown-item:hover {
+  background-color: var(--ox-canvas);
+}
+
+.ox-acct .ox-dropdown-item--danger {
+  color: var(--ox-danger);
+}
+
+.ox-acct .ox-dropdown-item--danger:hover {
+  background-color: var(--ox-danger-bg);
+}
+
+/* --------------------------------------------------------------------------
+   2. Main Workspace Shell & Welcome Section
+   -------------------------------------------------------------------------- */
+.ox-acct .ox-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 44px 32px 92px;
+}
+
+.ox-acct .ox-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.ox-acct .ox-welcome-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.ox-acct .ox-kicker {
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ox-botanical);
+  margin: 0;
+}
+
+.ox-acct .ox-kicker--sm {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+.ox-acct .ox-welcome-title {
+  font-family: var(--ox-font-serif);
+  font-size: clamp(2rem, 3.2vw, 2.5rem);
+  line-height: 1.12;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ox-forest);
+  margin: 8px 0 0;
+}
+
+.ox-acct .ox-welcome-sub {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ox-secondary);
+  margin: 8px 0 0;
+  max-width: 560px;
+}
+
+.ox-acct .ox-welcome-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.ox-acct .ox-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ox-acct .ox-identity-meta {
+  min-width: 0;
+}
+
+.ox-acct .ox-identity-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ox-acct .ox-identity-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ox-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 190px;
+}
+
+.ox-acct .ox-identity-email {
+  font-size: 12px;
+  color: var(--ox-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+.ox-acct .ox-divider {
+  border: 0;
+  border-top: 1px solid var(--ox-hairline);
+  margin: 0;
+}
+
+/* Badges */
+.ox-acct .ox-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 500;
+  border: 1px solid var(--ox-hairline);
+  background: var(--ox-canvas);
+  color: var(--ox-ink);
+  white-space: nowrap;
+}
+
+.ox-acct .ox-badge--success {
+  background: var(--ox-success-bg);
+  color: var(--ox-success-text);
+  border-color: var(--ox-success-border);
+}
+
+.ox-acct .ox-badge--amber {
+  background: #fffbeb;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+.ox-acct .ox-badge--sky {
+  background: #f0f9ff;
+  color: #075985;
+  border-color: #bae6fd;
+}
+
+.ox-acct .ox-badge--indigo {
+  background: #eef2ff;
+  color: #3730a3;
+  border-color: #c7d2fe;
+}
+
+.ox-acct .ox-badge--danger {
+  background: var(--ox-danger-bg);
+  color: var(--ox-danger);
+  border-color: var(--ox-danger-border);
+}
+
+.ox-acct .ox-badge--surface {
+  background: var(--ox-surface);
+  color: var(--ox-secondary);
+  border-color: var(--ox-hairline);
+}
+
+.ox-acct .ox-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   3. Controls & Buttons (Account-internal pills; header/back uses .btn)
+   -------------------------------------------------------------------------- */
+.ox-acct .ox-ctrl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font: 500 13px/1 var(--ox-font-sans);
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.ox-acct .ox-ctrl:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ox-acct .ox-ctrl--sm {
+  height: 34px;
+  padding: 0 13px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+
+.ox-acct .ox-ctrl--primary {
+  background: var(--ox-forest);
+  color: #ffffff;
+  border-color: var(--ox-forest);
+}
+
+.ox-acct .ox-ctrl--primary:hover:not(:disabled) {
+  background: var(--ox-botanical);
+  border-color: var(--ox-botanical);
+}
+
+.ox-acct .ox-ctrl--outline {
+  background: var(--ox-surface);
+  color: var(--ox-ink);
+  border-color: var(--ox-hairline);
+}
+
+.ox-acct .ox-ctrl--outline:hover:not(:disabled) {
+  border-color: rgba(9, 43, 32, 0.3);
+  background: var(--ox-canvas);
+}
+
+.ox-acct .ox-ctrl--canvas {
+  background: var(--ox-canvas);
+  color: var(--ox-forest);
+  border-color: var(--ox-hairline);
+}
+
+.ox-acct .ox-ctrl--canvas:hover:not(:disabled) {
+  border-color: rgba(9, 43, 32, 0.35);
+  background: var(--ox-surface);
+}
+
+.ox-acct .ox-ctrl--danger-outline {
+  background: var(--ox-surface);
+  color: var(--ox-danger);
+  border-color: var(--ox-hairline);
+}
+
+.ox-acct .ox-ctrl--danger-outline:hover:not(:disabled) {
+  border-color: var(--ox-danger-border);
+  background: rgba(255, 241, 242, 0.7);
+}
+
+.ox-acct .ox-ctrl--danger {
+  background: #be123c;
+  color: #ffffff;
+  border-color: #be123c;
+}
+
+.ox-acct .ox-ctrl--danger:hover:not(:disabled) {
+  background: var(--ox-danger);
+  border-color: var(--ox-danger);
+}
+
+.ox-acct .ox-ctrl--ghost {
+  background: transparent;
+  color: var(--ox-secondary);
+  border-color: transparent;
+  padding: 0 10px;
+}
+
+.ox-acct .ox-ctrl--ghost:hover:not(:disabled) {
+  color: var(--ox-danger);
+}
+
+.ox-acct .ox-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ox-botanical);
+  font: 500 12px/1.3 var(--ox-font-sans);
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.ox-acct .ox-link-btn:hover {
+  color: var(--ox-forest);
+}
+
+.ox-acct .ox-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--ox-hairline);
+  background: var(--ox-surface);
+  color: var(--ox-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.ox-acct .ox-icon-btn:hover {
+  border-color: rgba(9, 43, 32, 0.3);
+  color: var(--ox-ink);
+}
+
+.ox-acct .ox-icon-btn--flat {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.ox-acct .ox-icon-btn--flat:hover {
+  border-color: var(--ox-hairline);
+  background: var(--ox-canvas);
+}
+
+/* --------------------------------------------------------------------------
+   4. Mobile Tabs & Desktop Sidebar + Sliding Rail
+   -------------------------------------------------------------------------- */
+.ox-acct .ox-mobile-nav {
+  display: none;
+  margin: 24px -16px 0;
+  padding: 0 16px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ox-acct .ox-mobile-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.ox-acct .ox-mobile-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: max-content;
+}
+
+.ox-acct .ox-mobile-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ox-hairline);
+  background: var(--ox-surface);
+  color: var(--ox-ink);
+  font: 500 12px/1 var(--ox-font-sans);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.ox-acct .ox-mobile-tab[aria-current="page"] {
+  background: var(--ox-forest);
+  color: #ffffff;
+  border-color: var(--ox-forest);
+}
+
+.ox-acct .ox-workspace {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 36px;
+  align-items: start;
+}
+
+.ox-acct .ox-sidebar {
+  grid-column: span 3 / span 3;
+  position: sticky;
+  top: 100px;
+}
+
+.ox-acct .ox-sidebar-nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ox-acct .ox-sidebar-rail {
+  position: absolute;
+  left: 0;
+  width: 3px;
+  height: 20px;
+  border-radius: 0 4px 4px 0;
+  background-color: var(--ox-forest);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    top 0.34s var(--ox-ease-out-expo),
+    height 0.34s var(--ox-ease-out-expo),
+    opacity 0.2s ease;
+  z-index: 2;
+}
+
+.ox-acct .ox-nav-link {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ox-secondary);
+  font: 500 13.5px/1.3 var(--ox-font-sans);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ox-acct .ox-nav-link:hover {
+  color: var(--ox-ink);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.ox-acct .ox-nav-link[aria-current="page"] {
+  background: var(--ox-surface);
+  color: var(--ox-forest);
+  box-shadow: 0 1px 2px rgba(9, 43, 32, 0.04), inset 0 0 0 1px var(--ox-hairline);
+}
+
+.ox-acct .ox-nav-link-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ox-acct .ox-nav-link[aria-current="page"] .ox-nav-icon {
+  color: var(--ox-botanical);
+}
+
+.ox-acct .ox-nav-count {
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--ox-canvas);
+  border: 1px solid var(--ox-hairline);
+  color: var(--ox-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ox-acct .ox-support-card {
+  margin-top: 28px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--ox-hairline);
+  background: rgba(255, 255, 255, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ox-acct .ox-support-copy {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ox-secondary);
+  margin: 0;
+}
+
+.ox-acct .ox-support-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ox-forest);
+  text-decoration: none;
+  padding-top: 2px;
+  transition: color 0.16s ease;
+}
+
+.ox-acct .ox-support-link:hover {
+  color: var(--ox-botanical);
+}
+
+.ox-acct .ox-content {
+  grid-column: span 9 / span 9;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. Cards, Grids & Section Headings
+   -------------------------------------------------------------------------- */
+.ox-acct .ox-card {
+  background: var(--ox-surface);
+  border: 1px solid var(--ox-hairline);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--ox-shadow-card);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ox-acct .ox-card--lg {
+  padding: 32px;
+}
+
+.ox-acct .ox-card--hover:hover {
+  box-shadow: var(--ox-shadow-card-hover);
+}
+
+.ox-acct .ox-card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ox-acct .ox-card--default {
+  border-color: rgba(13, 59, 44, 0.35);
+}
+
+.ox-acct .ox-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ox-acct .ox-section-title {
+  font-family: var(--ox-font-serif);
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--ox-forest);
+  margin: 0;
+}
+
+.ox-acct .ox-section-sub {
+  font-size: 14px;
+  color: var(--ox-secondary);
+  margin: 4px 0 0;
+}
+
+.ox-acct .ox-card-title {
+  font-family: var(--ox-font-serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--ox-forest);
+  margin: 0;
+}
+
+.ox-acct .ox-card-title--sm {
+  font-size: 1.125rem;
+}
+
+.ox-acct .ox-card-sub {
+  font-size: 12px;
+  color: var(--ox-secondary);
+  margin: 3px 0 0;
+}
+
+.ox-acct .ox-card-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ox-acct .ox-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.ox-acct .ox-col-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.ox-acct .ox-two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Profile Overview Card */
+.ox-acct .ox-profile-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ox-acct .ox-profile-meta {
+  min-width: 0;
+}
+
+.ox-acct .ox-profile-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ox-ink);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ox-acct .ox-profile-email {
+  font-size: 13px;
+  color: var(--ox-secondary);
+  margin: 2px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ox-acct .ox-profile-phone {
+  font-size: 12px;
+  color: var(--ox-secondary);
+  margin: 3px 0 0;
+}
+
+.ox-acct .ox-card-foot {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ox-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Readiness Ring */
+.ox-acct .ox-ring-wrap {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ox-acct .ox-ring-svg {
+  width: 48px;
+  height: 48px;
+  transform: rotate(-90deg);
+}
+
+.ox-acct .ox-ring-fill {
+  transition: stroke-dashoffset 0.7s var(--ox-ease-out-expo);
+}
+
+.ox-acct .ox-ring-label {
+  position: absolute;
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ox-forest);
+  font-variant-numeric: tabular-nums;
+}
+
+.ox-acct .ox-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.ox-acct .ox-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ox-hairline);
+  background: var(--ox-canvas);
+  color: var(--ox-forest);
+  font: 500 12px/1 var(--ox-font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.ox-acct .ox-pill:hover:not(:disabled) {
+  border-color: rgba(9, 43, 32, 0.35);
+  background: var(--ox-surface);
+}
+
+.ox-acct .ox-pill[aria-pressed="true"] {
+  background: var(--ox-forest);
+  color: #ffffff;
+  border-color: var(--ox-forest);
+}
+
+.ox-acct .ox-pill:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   6. Form Inputs & Validation
+   -------------------------------------------------------------------------- */
+.ox-acct .ox-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ox-acct .ox-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ox-acct .ox-span-2 {
+  grid-column: span 2 / span 2;
+}
+
+.ox-acct .ox-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ox-acct .ox-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ox-acct .ox-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ox-ink);
+}
+
+.ox-acct .ox-req {
+  color: #be123c;
+}
+
+.ox-acct .ox-label-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--ox-secondary);
+}
+
+.ox-acct .ox-input-wrap {
+  position: relative;
+}
+
+.ox-acct .ox-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background-color: #ffffff;
+  border: 1px solid #dce2d8;
+  color: var(--ox-ink);
+  font: 400 14px/1.2 var(--ox-font-sans);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.ox-acct .ox-input::placeholder {
+  color: #9aa29b;
+}
+
+.ox-acct .ox-input:hover:not(:disabled):not([readonly]) {
+  border-color: #bcc7b8;
+}
+
+.ox-acct .ox-input:focus {
+  outline: none;
+  border-color: var(--ox-botanical);
+  box-shadow: 0 0 0 3px rgba(13, 59, 44, 0.09);
+}
+
+.ox-acct .ox-input[readonly],
+.ox-acct .ox-input:disabled {
+  background-color: #f4f6f1;
+  border-color: var(--ox-hairline);
+  color: #5c655f;
+  cursor: default;
+}
+
+.ox-acct .ox-input[aria-invalid="true"] {
+  border-color: #c54b4b;
+  box-shadow: 0 0 0 3px rgba(197, 75, 75, 0.08);
+}
+
+.ox-acct .ox-input--search {
+  height: 40px;
+  padding-left: 38px;
+  font-size: 12.5px;
+}
+
+.ox-acct .ox-input--pw {
+  padding-right: 44px;
+}
+
+.ox-acct .ox-input-lead-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ox-secondary);
+  pointer-events: none;
+}
+
+.ox-acct .ox-pw-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--ox-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.ox-acct .ox-pw-toggle:hover {
+  color: var(--ox-ink);
+}
+
+.ox-acct .ox-helper {
+  font-size: 11.5px;
+  color: var(--ox-secondary);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.ox-acct .ox-field-error {
+  font-size: 12px;
+  color: var(--ox-danger);
+  margin: 0;
+}
+
+.ox-acct .ox-alert {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  border: 1px solid var(--ox-danger-border);
+  background: var(--ox-danger-bg);
+  color: var(--ox-danger);
+}
+
+.ox-acct .ox-alert--info {
+  border-color: var(--ox-hairline);
+  background: var(--ox-canvas);
+  color: var(--ox-ink);
+}
+
+.ox-acct .ox-error-banner {
+  background: var(--ox-surface);
+  border: 1px solid var(--ox-danger-border);
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: var(--ox-shadow-card);
+}
+
+.ox-acct .ox-error-banner-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Password Strength Segments */
+.ox-acct .ox-pw-segs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 6px;
+}
+
+.ox-acct .ox-pw-seg {
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--ox-hairline);
+  transition: background-color 0.25s ease;
+}
+
+.ox-acct .ox-pw-rules {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 16px;
+  font-size: 11px;
+  color: var(--ox-secondary);
+}
+
+.ox-acct .ox-pw-rule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ox-acct .ox-pw-rule.is-ok {
+  color: var(--ox-forest);
+  font-weight: 500;
+}
+
+.ox-acct .ox-pw-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ox-hairline);
+  flex-shrink: 0;
+}
+
+.ox-acct .ox-pw-rule.is-ok .ox-pw-dot {
+  background: var(--ox-lime);
+}
+
+/* Profile Portrait Header */
+.ox-acct .ox-portrait-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--ox-hairline);
+  flex-wrap: wrap;
+}
+
+.ox-acct .ox-portrait-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ox-acct .ox-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--ox-hairline);
+  background: var(--ox-canvas);
+  color: var(--ox-ink);
+  font: 500 12px/1 var(--ox-font-sans);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.ox-acct .ox-file-btn:hover {
+  border-color: rgba(9, 43, 32, 0.35);
+  background: var(--ox-surface);
+}
+
+/* --------------------------------------------------------------------------
+   7. Orders Table, Cards, Toolbar & Empty State
+   -------------------------------------------------------------------------- */
+.ox-acct .ox-orders-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ox-hairline);
+}
+
+.ox-acct .ox-stat-tile {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--ox-canvas);
+  border: 1px solid var(--ox-hairline);
+}
+
+.ox-acct .ox-stat-label {
+  display: block;
+  font-size: 11px;
+  color: var(--ox-secondary);
+}
+
+.ox-acct .ox-stat-value {
+  display: block;
+  font-family: var(--ox-font-serif);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--ox-forest);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ox-acct .ox-stat-date {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ox-ink);
+  margin-top: 10px;
+}
+
+.ox-acct .ox-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ox-acct .ox-search-box {
+  position: relative;
+  width: 290px;
+  max-width: 100%;
+}
+
+.ox-acct .ox-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.ox-acct .ox-filter-row::-webkit-scrollbar {
+  display: none;
+}
+
+.ox-acct .ox-table-wrap {
+  overflow-x: auto;
+}
+
+.ox-acct .ox-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.ox-acct .ox-table thead tr {
+  background: rgba(247, 248, 243, 0.78);
+}
+
+.ox-acct .ox-table th {
+  padding: 13px 20px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ox-secondary);
+  white-space: nowrap;
+}
+
+.ox-acct .ox-table td {
+  padding: 16px 20px;
+  border-top: 1px solid var(--ox-hairline);
+  font-size: 13.5px;
+  color: var(--ox-ink);
+  white-space: nowrap;
+}
+
+.ox-acct .ox-table tbody tr {
+  transition: background-color 0.16s ease;
+}
+
+.ox-acct .ox-table tbody tr:hover {
+  background: rgba(247, 248, 243, 0.52);
+}
+
+.ox-acct .ox-order-prod {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ox-acct .ox-order-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: var(--ox-canvas);
+  border: 1px solid var(--ox-hairline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ox-botanical);
+  flex-shrink: 0;
+}
+
+.ox-acct .ox-orders-mobile {
+  display: none;
+}
+
+.ox-acct .ox-order-card {
+  padding: 20px;
+  border-top: 1px solid var(--ox-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ox-acct .ox-order-card:first-child {
+  border-top: 0;
+}
+
+.ox-acct .ox-empty {
+  padding: 56px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.ox-acct .ox-empty--compact {
+  padding: 24px 16px;
+}
+
+.ox-acct .ox-empty-title {
+  font-family: var(--ox-font-serif);
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--ox-forest);
+  margin: 0;
+}
+
+.ox-acct .ox-empty-copy {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ox-secondary);
+  margin: 0;
+  max-width: 360px;
+}
+
+.ox-acct .ox-empty-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--ox-canvas);
+  border: 1px solid var(--ox-hairline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ox-botanical);
+}
+
+/* --------------------------------------------------------------------------
+   8. Address Cards & Definition Lists
+   -------------------------------------------------------------------------- */
+.ox-acct .ox-snapshot-box {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--ox-canvas);
+  border: 1px solid var(--ox-hairline);
+  font-size: 12.5px;
+  line-height: 1.55;
+  margin-top: 16px;
+}
+
+.ox-acct .ox-addr-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--ox-canvas);
+  border: 1px solid var(--ox-hairline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ox-botanical);
+  flex-shrink: 0;
+}
+
+.ox-acct .ox-addr-lines {
+  padding-left: 42px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ox-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 12px;
+}
+
+.ox-acct .ox-dl {
+  margin: 0;
+}
+
+.ox-acct .ox-dl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-top: 1px solid var(--ox-hairline);
+  font-size: 12.5px;
+}
+
+.ox-acct .ox-dl-row:first-child {
+  border-top: 0;
+}
+
+.ox-acct .ox-dl dt {
+  color: var(--ox-secondary);
+  flex-shrink: 0;
+}
+
+.ox-acct .ox-dl dd {
+  margin: 0;
+  font-weight: 500;
+  color: var(--ox-ink);
+  text-align: right;
+  word-break: break-word;
+}
+
+.ox-acct .ox-session-box {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--ox-canvas);
+  border: 1px solid var(--ox-hairline);
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ox-acct .ox-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ox-lime);
+}
+
+/* --------------------------------------------------------------------------
+   9. Modals, Slide-Over Address Drawer, Command Palette & Toast
+   -------------------------------------------------------------------------- */
+.ox-acct .ox-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  background: rgba(9, 43, 32, 0.35);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+
+.ox-acct .ox-modal-backdrop--top {
+  align-items: flex-start;
+  padding-top: 12vh;
+  z-index: 80;
+}
+
+.ox-acct .ox-modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ox-acct .ox-modal-panel {
+  width: 100%;
+  max-width: 480px;
+  background: var(--ox-surface);
+  border: 1px solid var(--ox-hairline);
+  border-radius: 18px;
+  box-shadow: var(--ox-shadow-popover);
+  overflow: hidden;
+  transform: translate3d(0, 12px, 0) scale(0.985);
+  opacity: 0;
+  transition: transform 0.3s var(--ox-ease-out-expo), opacity 0.24s ease;
+}
+
+.ox-acct .ox-modal-panel--sm {
+  max-width: 390px;
+}
+
+.ox-acct .ox-modal-panel--lg {
+  max-width: 540px;
+}
+
+.ox-acct .ox-modal-backdrop.is-open .ox-modal-panel {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
+.ox-acct .ox-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 72;
+  background: rgba(9, 43, 32, 0.35);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.ox-acct .ox-drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ox-acct .ox-drawer-panel {
+  width: 100%;
+  max-width: 512px;
+  height: 100%;
+  background: var(--ox-surface);
+  border-left: 1px solid var(--ox-hairline);
+  box-shadow: var(--ox-shadow-popover);
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(100%, 0, 0);
+  transition: transform 0.38s var(--ox-ease-out-expo);
+}
+
+.ox-acct .ox-drawer-backdrop.is-open .ox-drawer-panel {
+  transform: translate3d(0, 0, 0);
+}
+
+.ox-acct .ox-modal-head {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--ox-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.ox-acct .ox-modal-body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.ox-acct .ox-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ox-acct .ox-modal-foot {
+  padding: 16px 24px;
+  border-top: 1px solid var(--ox-hairline);
+  background: rgba(247, 248, 243, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ox-acct .ox-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ox-acct .ox-step-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ox-hairline);
+}
+
+.ox-acct .ox-step-bar.is-done {
+  background: var(--ox-forest);
+}
+
+.ox-acct .ox-step-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ox-secondary);
+  margin-top: 6px;
+}
+
+.ox-acct .ox-step-label.is-done {
+  color: var(--ox-forest);
+}
+
+.ox-acct .ox-cmd-input-row {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ox-hairline);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ox-acct .ox-cmd-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ox-ink);
+  font: 400 14px/1.4 var(--ox-font-sans);
+  outline: none;
+}
+
+.ox-acct .ox-cmd-input::placeholder {
+  color: var(--ox-secondary);
+}
+
+.ox-acct .ox-cmd-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  max-height: 288px;
+  overflow-y: auto;
+}
+
+.ox-acct .ox-cmd-item {
+  width: 100%;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ox-ink);
+  font: 400 13px/1.3 var(--ox-font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.ox-acct .ox-cmd-item:hover,
+.ox-acct .ox-cmd-item[data-active="true"] {
+  background: #f2f5ee;
+  color: var(--ox-forest);
+}
+
+.ox-acct .ox-cmd-foot {
+  padding: 8px 16px;
+  border-top: 1px solid var(--ox-hairline);
+  background: rgba(247, 248, 243, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--ox-secondary);
+}
+
+/* Toast Notification */
+.ox-acct .ox-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translate(-50%, 0);
+  z-index: 95;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--ox-forest);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--ox-shadow-popover);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  max-width: 92vw;
+  opacity: 1;
+  transition: opacity 0.25s ease, transform 0.32s var(--ox-ease-out-expo);
+}
+
+.ox-acct .ox-toast.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, 14px);
+  pointer-events: none;
+}
+
+.ox-acct .ox-toast-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--ox-lime);
+  flex-shrink: 0;
+}
+
+.ox-acct .ox-toast-dot--err {
+  background: #fb7185;
+}
+
+/* Signed-out protected view */
+.ox-acct .ox-signed-out {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 16px;
+}
+
+.ox-acct .ox-signed-out-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--ox-surface);
+  border: 1px solid var(--ox-hairline);
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: var(--ox-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Subtle Branded Footer */
+.ox-acct .ox-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--ox-hairline);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.ox-acct .ox-footer-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.ox-acct .ox-footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.ox-acct .ox-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ox-secondary);
+}
+
+.ox-acct .ox-footer-nav a,
+.ox-acct .ox-footer-nav button {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.16s ease;
+}
+
+.ox-acct .ox-footer-nav a:hover,
+.ox-acct .ox-footer-nav button:hover {
+  color: var(--ox-forest);
+}
+
+.ox-acct .ox-footer-bottom {
+  padding-top: 20px;
+  border-top: 1px solid var(--ox-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--ox-secondary);
+  flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------------------
+   10. Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 1200px) {
+  .ox-acct .ox-overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1024px) {
+  .ox-acct .ox-sidebar {
+    display: none;
+  }
+
+  .ox-acct .ox-mobile-nav {
+    display: block;
+  }
+
+  .ox-acct .ox-workspace {
+    margin-top: 24px;
+    display: block;
+  }
+
+  .ox-acct .ox-content {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .ox-acct .ox-header {
+    height: 70px;
+  }
+
+  .ox-acct .ox-header-inner {
+    padding: 0 16px;
+  }
+
+  .ox-acct .ox-cmd-trigger,
+  .ox-acct .ox-header-first,
+  .ox-acct .ox-back-label-full {
+    display: none;
+  }
+
+  .ox-acct .ox-main {
+    padding: 28px 16px 64px;
+  }
+
+  .ox-acct .ox-welcome-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ox-acct .ox-welcome-right {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .ox-acct .ox-card--lg {
+    padding: 22px;
+  }
+
+  .ox-acct .ox-two-col-grid,
+  .ox-acct .ox-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ox-acct .ox-span-2 {
+    grid-column: span 1 / span 1;
+  }
+
+  .ox-acct .ox-table-wrap {
+    display: none;
+  }
+
+  .ox-acct .ox-orders-mobile {
+    display: block;
+  }
+
+  .ox-acct .ox-stepper {
+    gap: 4px;
+  }
+
+  .ox-acct .ox-step-label {
+    font-size: 9px;
+  }
+
+  .ox-acct .ox-footer-inner {
+    padding: 28px 16px;
+  }
+
+  .ox-acct .ox-error-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (min-width: 769px) {
+  .ox-acct .ox-back-label-short {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ox-acct *,
+  .ox-acct *::before,
+  .ox-acct *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .ox-acct .ox-skeleton {
+    animation: none !important;
+  }
+}
