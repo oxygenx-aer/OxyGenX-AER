@@ -8,6 +8,7 @@ import {
   loginAction,
   registerAction,
   resetPasswordAction,
+  signInWithGoogleAction,
   type AuthActionResult,
 } from "@/features/auth/actions";
 import {
@@ -115,6 +116,57 @@ function PasswordField({
   );
 }
 
+function GoogleMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+      />
+    </svg>
+  );
+}
+
+function GoogleOAuthForm({
+  redirectTo = "/account",
+  label = "Continue with Google",
+}: {
+  redirectTo?: string;
+  label?: string;
+}) {
+  const [state, action, pending] = useActionState(signInWithGoogleAction, initialAuthState);
+
+  return (
+    <form action={action} className="auth-oauth-form">
+      <input type="hidden" name="redirectTo" value={redirectTo} />
+      <button className="btn auth-btn-google" type="submit" disabled={pending}>
+        <GoogleMark />
+        <span>{pending ? "Connecting to Google…" : label}</span>
+      </button>
+      {state.message ? (
+        <p
+          className={`auth-feedback ${state.ok ? "auth-feedback--ok" : "auth-feedback--error"}`}
+          role="status"
+        >
+          {state.message}
+        </p>
+      ) : null}
+    </form>
+  );
+}
+
 function QuickExploreLinks() {
   return (
     <>
@@ -147,70 +199,80 @@ export function LoginForm({
   const [state, action, pending] = useActionState(loginAction, initialAuthState);
 
   return (
-    <form action={action} className="auth-form">
-      <input type="hidden" name="redirectTo" value={redirectTo} />
-      {callbackError ? (
-        <p className="auth-feedback auth-feedback--error" role="alert">
-          Authentication link could not be verified. Please sign in again.
-        </p>
-      ) : null}
+    <div className="auth-stack">
+      <GoogleOAuthForm redirectTo={redirectTo} label="Continue with Google" />
 
-      <AuthInputField
-        label="Email address"
-        name="email"
-        type="email"
-        autoComplete="email"
-        placeholder="name@example.com"
-        required
-        icon={<Mail size={16} strokeWidth={1.85} />}
-        error={state.fieldErrors?.email?.[0]}
-      />
+      <div className="auth-divider" aria-hidden="true">
+        <span>or continue with email</span>
+      </div>
 
-      <PasswordField
-        label="Password"
-        name="password"
-        autoComplete="current-password"
-        error={state.fieldErrors?.password?.[0]}
-        labelAction={
-          onSwitchToForgot ? (
-            <button type="button" className="auth-inline-action" onClick={onSwitchToForgot}>
-              Forgot password?
+      <form action={action} className="auth-form">
+        <input type="hidden" name="redirectTo" value={redirectTo} />
+        {callbackError ? (
+          <p className="auth-feedback auth-feedback--error" role="alert">
+            {callbackError === "oauth_denied"
+              ? "Google sign-in was cancelled or denied. Please try again."
+              : "Authentication link could not be verified. Please sign in again."}
+          </p>
+        ) : null}
+
+        <AuthInputField
+          label="Email address"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="name@example.com"
+          required
+          icon={<Mail size={16} strokeWidth={1.85} />}
+          error={state.fieldErrors?.email?.[0]}
+        />
+
+        <PasswordField
+          label="Password"
+          name="password"
+          autoComplete="current-password"
+          error={state.fieldErrors?.password?.[0]}
+          labelAction={
+            onSwitchToForgot ? (
+              <button type="button" className="auth-inline-action" onClick={onSwitchToForgot}>
+                Forgot password?
+              </button>
+            ) : (
+              <Link className="auth-inline-action" href="/auth/forgot-password">
+                Forgot password?
+              </Link>
+            )
+          }
+        />
+
+        {state.message ? (
+          <p
+            className={`auth-feedback ${state.ok ? "auth-feedback--ok" : "auth-feedback--error"}`}
+            role="status"
+          >
+            {state.message}
+          </p>
+        ) : null}
+
+        <button className="btn auth-btn-primary" type="submit" disabled={pending}>
+          <span>{pending ? "Signing in…" : "Sign in"}</span>
+          <ArrowRight size={16} strokeWidth={2} />
+        </button>
+
+        <QuickExploreLinks />
+
+        <p className="auth-switch">
+          Don&apos;t have an account?{" "}
+          {onSwitchToRegister ? (
+            <button type="button" className="auth-switch-btn" onClick={onSwitchToRegister}>
+              Create an account
             </button>
           ) : (
-            <Link className="auth-inline-action" href="/auth/forgot-password">
-              Forgot password?
-            </Link>
-          )
-        }
-      />
-
-      {state.message ? (
-        <p
-          className={`auth-feedback ${state.ok ? "auth-feedback--ok" : "auth-feedback--error"}`}
-          role="status"
-        >
-          {state.message}
+            <Link href="/auth/register">Create an account</Link>
+          )}
         </p>
-      ) : null}
-
-      <button className="btn auth-btn-primary" type="submit" disabled={pending}>
-        <span>{pending ? "Signing in…" : "Sign in"}</span>
-        <ArrowRight size={16} strokeWidth={2} />
-      </button>
-
-      <QuickExploreLinks />
-
-      <p className="auth-switch">
-        Don&apos;t have an account?{" "}
-        {onSwitchToRegister ? (
-          <button type="button" className="auth-switch-btn" onClick={onSwitchToRegister}>
-            Create an account
-          </button>
-        ) : (
-          <Link href="/auth/register">Create an account</Link>
-        )}
-      </p>
-    </form>
+      </form>
+    </div>
   );
 }
 
@@ -218,7 +280,14 @@ export function RegisterForm({ onSwitchToLogin }: { onSwitchToLogin?: () => void
   const [state, action, pending] = useActionState(registerAction, initialAuthState);
 
   return (
-    <form action={action} className="auth-form">
+    <div className="auth-stack">
+      <GoogleOAuthForm redirectTo="/account" label="Create account with Google" />
+
+      <div className="auth-divider" aria-hidden="true">
+        <span>or register with email</span>
+      </div>
+
+      <form action={action} className="auth-form">
       <AuthInputField
         label="Full name"
         name="fullName"
@@ -286,7 +355,8 @@ export function RegisterForm({ onSwitchToLogin }: { onSwitchToLogin?: () => void
           <Link href="/auth/login">Sign in</Link>
         )}
       </p>
-    </form>
+      </form>
+    </div>
   );
 }
 

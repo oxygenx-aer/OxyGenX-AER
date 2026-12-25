@@ -11,6 +11,11 @@ import { adminProductSchema } from "@/lib/validations/admin";
 import { shippingAddressSchema } from "@/lib/validations/checkout";
 import { reviewSubmitSchema } from "@/lib/validations/reviews";
 import { buildOxygenJsonLd, getSiteUrl } from "@/lib/seo";
+import {
+  OWNER_WHATSAPP_NUMBER,
+  buildWhatsAppEnquiryMessage,
+  buildWhatsAppEnquiryUrl,
+} from "@/lib/whatsapp";
 
 describe("OxyGen Server Pricing & Cart", () => {
   it("computes subtotal, free shipping, 18% GST, and total accurately", () => {
@@ -188,5 +193,44 @@ describe("OxyGen SEO Metadata & JSON-LD", () => {
       expect(answers.some((text) => text.startsWith("["))).toBe(false);
       expect(answers.length).toBe(15);
     }
+  });
+});
+
+describe("OxyGen WhatsApp Enquiry Formatting", () => {
+  it("formats structured enquiry details and preserves optional fallbacks", () => {
+    const formatted = buildWhatsAppEnquiryMessage({
+      name: "  Aarav Mehta ",
+      email: "aarav@example.com",
+      phone: "9825901278",
+      organisation: "",
+      enquiryType: "Product demo",
+      message: "Looking for an AER prototype demonstration.",
+    });
+
+    expect(formatted).toContain("*New OxyGenX AER Enquiry*");
+    expect(formatted).toContain("Name : Aarav Mehta");
+    expect(formatted).toContain("Email : aarav@example.com");
+    expect(formatted).toContain("Phone number : 9825901278");
+    expect(formatted).toContain("Organisation : Not provided");
+    expect(formatted).toContain("Enquiry type : Product demo");
+    expect(formatted).toContain("Message : Looking for an AER prototype demonstration.");
+  });
+
+  it("builds a properly encoded wa.me deep link targeting the owner number", () => {
+    const urlString = buildWhatsAppEnquiryUrl({
+      name: "Aarav",
+      email: "aarav@example.com",
+      phone: "+91 98259 01278",
+      organisation: "OxyGen Lab",
+      enquiryType: "Partnership",
+      message: "Schedule call",
+    });
+
+    const parsed = new URL(urlString);
+    expect(parsed.origin).toBe("https://wa.me");
+    expect(parsed.pathname).toBe(`/${OWNER_WHATSAPP_NUMBER}`);
+    expect(parsed.searchParams.get("text")).toContain("Name : Aarav");
+    expect(parsed.searchParams.get("text")).toContain("Organisation : OxyGen Lab");
+    expect(parsed.searchParams.get("text")).toContain("Enquiry type : Partnership");
   });
 });

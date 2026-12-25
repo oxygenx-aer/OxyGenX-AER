@@ -7,6 +7,7 @@ export const STORE_CONFIG = {
   subTagline: "Clean air today. Healthy tomorrow. Greener future.",
   currency: "INR" as const,
   supportEmail: "oxygenxaer@gmail.com",
+  whatsappNumber: "919825901278",
   instagramHandle: "@oxygenxaer.aer",
   instagramUrl: "https://instagram.com/oxygenxaer.aer",
   founderContacts: [
