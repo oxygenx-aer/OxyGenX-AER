@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import {
   getSupabaseAdminEnv,
@@ -24,9 +25,12 @@ export function createPublicSupabaseClient(): SupabaseClient | null {
 
 /**
  * Request-scoped SSR Supabase client wired to Next.js async cookies().
+ * Awaits `io()` first so Next.js 16 Cache Components / Partial Prefetching
+ * excludes Supabase's internal `Date.now()` reads from static/runtime prerendering.
  */
 export async function createServerSupabaseClient(): Promise<SupabaseClient | null> {
   if (!isSupabaseConfigured()) return null;
+  await io();
   const { url, anonKey } = getSupabasePublicEnv();
   const cookieStore = await cookies();
 
